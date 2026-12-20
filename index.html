@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Happy Birthday Pagili Maa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;1,500&family=Poppins:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Blended Background Photo Layer -->
+  <div class="bg-photo-wrapper" aria-hidden="true">
+    <img
+      src="assets/her-photo.jpg"
+      alt=""
+      class="bg-photo"
+      id="bgPhoto"
+      onerror="this.style.display='none'"
+    />
+    <div class="bg-pink-overlay"></div>
+    <div class="bg-aurora"></div>
+  </div>
+
+  <!-- Animated Canvas for Floating Hearts & Sparkles -->
+  <canvas id="particleCanvas" aria-hidden="true"></canvas>
+
+  <!-- Floating Bokeh Orbs -->
+  <div class="bokeh-layer" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+    <span class="orb orb-4"></span>
+  </div>
+
+  <!-- Main Landing Content -->
+  <main class="landing-container">
+    <header class="hero-header">
+      <p class="hero-tag">✨ Special Day ✨</p>
+      <h1 class="birthday-title">Happy Birthday Pagili Maa</h1>
+      <p class="hero-subtitle">A little surprise made with love, just for you</p>
+    </header>
+
+    <section class="login-card" id="loginCard" aria-label="Login">
+      <div class="card-glow" aria-hidden="true"></div>
+      <h2 class="login-heading">Unlock Your Surprise</h2>
+      <p class="login-hint">Enter your special ID &amp; password</p>
+
+      <form id="loginForm" novalidate autocomplete="off">
+        <div class="input-group">
+          <label for="userId">ID</label>
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true">♥</span>
+            <input
+              type="text"
+              id="userId"
+              name="userId"
+              placeholder="Enter your ID"
+              required
+              autocapitalize="none"
+              spellcheck="false"
+            />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="userPassword">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true">🔒</span>
+            <input
+              type="password"
+              id="userPassword"
+              name="userPassword"
+              placeholder="Enter password"
+              required
+            />
+            <button
+              type="button"
+              class="toggle-password"
+              id="togglePassword"
+              aria-label="Show password"
+              title="Show or hide password"
+            >
+              👁
+            </button>
+          </div>
+        </div>
+
+        <p class="error-message" id="errorMessage" role="alert" aria-live="polite"></p>
+
+        <button type="submit" class="login-btn" id="loginBtn">
+          <span>Enter</span>
+          <span class="btn-heart" aria-hidden="true">💖</span>
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
