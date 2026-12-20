@@ -42,7 +42,7 @@
       return;
     }
 
-    errorMessage.textContent = "Wrong ID or Password! Only Pagili Maa can enter.";
+    errorMessage.textContent = "Wrong ID or Password!";
     loginCard.classList.remove("shake");
     void loginCard.offsetWidth; // Reflow to restart shake animation
     loginCard.classList.add("shake");
