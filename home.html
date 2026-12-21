@@ -70,7 +70,10 @@
   <!-- Hero Section -->
   <section class="hero" id="home">
     <div class="hero-bg" aria-hidden="true">
-      <img src="assets/hero-bg.jpg" alt="" class="hero-bg-img" />
+      <picture>
+        <source media="(max-width: 768px)" srcset="assets/hero-mobile.jpg" />
+        <img src="assets/hero-bg.jpg" alt="" class="hero-bg-img" />
+      </picture>
       <div class="hero-gradient-mask"></div>
     </div>
 
@@ -113,11 +116,6 @@
             ♡
           </button>
         </div>
-      </div>
-
-      <!-- Mobile Cake Showcase (shows cake cleanly below CTA on narrow screens) -->
-      <div class="hero-mobile-cake" aria-hidden="true">
-        <img src="assets/hero-bg.jpg" alt="" />
       </div>
     </div>
   </section>

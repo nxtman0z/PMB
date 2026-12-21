@@ -695,20 +695,33 @@ body {
   .hero {
     min-height: 100dvh;
     padding-top: 60px;
-    align-items: stretch;
-    background: linear-gradient(180deg, #ffe5f0 0%, #ffd4e7 48%, #f9bdd8 100%);
+    align-items: flex-start;
+    background: #ffe5f0;
   }
 
   .hero-bg {
-    display: none;
+    display: block;
+  }
+
+  .hero-bg-img {
+    object-position: center bottom;
+  }
+
+  .hero-gradient-mask {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 229, 240, 0.72) 0%,
+      rgba(255, 224, 238, 0.42) 45%,
+      rgba(255, 214, 233, 0) 64%
+    );
   }
 
   .fairy-lights {
-    top: 60px;
+    display: none;
   }
 
   .hero-inner {
-    padding: 24px 18px 0;
+    padding: 26px 18px 24px;
   }
 
   .hero-content {
@@ -758,34 +771,6 @@ body {
     width: 44px;
     height: 44px;
     font-size: 1.15rem;
-  }
-
-  .hero-mobile-cake {
-    display: block;
-    margin: 18px -18px 0;
-    height: clamp(300px, 44dvh, 420px);
-    position: relative;
-    overflow: hidden;
-  }
-
-  .hero-mobile-cake::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 54px;
-    z-index: 1;
-    pointer-events: none;
-    background: linear-gradient(180deg, rgba(252, 206, 227, 0.98) 0%, rgba(252, 206, 227, 0) 100%);
-  }
-
-  .hero-mobile-cake img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 74% 38%;
-    display: block;
   }
 
   .special-section {
