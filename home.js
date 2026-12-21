@@ -16,104 +16,60 @@
 
   // ===== Live Days Counter from 03.01.2005 =====
   const daysCounter = document.getElementById("daysCounter");
-  const birthDate = new Date(2005, 0, 3); // 03 Jan 2005
+  const birthDate = new Date(2005, 0, 3);
   const today = new Date();
   const diffDays = Math.max(0, Math.floor((today - birthDate) / (1000 * 60 * 60 * 24)));
   if (daysCounter) {
     daysCounter.textContent = `${diffDays.toLocaleString()} Days of Magic`;
   }
 
-  // ===== Music Player (Custom assets/song.mp3 with Web Audio Fallback) =====
+  // ===== Music Player (User's music/song.mp3 Only) =====
   const musicToggle = document.getElementById("musicToggle");
   const musicLabel = musicToggle.querySelector(".music-label");
   const bgAudio = document.getElementById("bgAudio");
-  let audioCtx = null;
   let isPlaying = false;
-  let usingMp3 = false;
-  let melodyTimer = null;
 
-  const melody = [
-    [261.63, 0.75], [261.63, 0.25], [293.66, 1], [261.63, 1], [349.23, 1], [329.63, 2],
-    [261.63, 0.75], [261.63, 0.25], [293.66, 1], [261.63, 1], [392.0, 1], [349.23, 2],
-    [261.63, 0.75], [261.63, 0.25], [523.25, 1], [440.0, 1], [349.23, 1], [329.63, 1], [293.66, 2],
-    [466.16, 0.75], [466.16, 0.25], [440.0, 1], [349.23, 1], [392.0, 1], [349.23, 2.5],
-  ];
-
-  function playNote(freq, startTime, duration) {
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(freq, startTime);
-    gain.gain.setValueAtTime(0.001, startTime);
-    gain.gain.exponentialRampToValueAtTime(0.11, startTime + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration * 0.92);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(startTime);
-    osc.stop(startTime + duration);
-  }
-
-  function scheduleLoop() {
-    if (!isPlaying || usingMp3) return;
-    if (!audioCtx) {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function setPlayingUI(playing) {
+    isPlaying = playing;
+    musicToggle.classList.toggle("playing", playing);
+    musicToggle.setAttribute("aria-pressed", String(playing));
+    if (musicLabel) {
+      musicLabel.textContent = playing ? "Pause Music" : "Play Music";
     }
-    if (audioCtx.state === "suspended") {
-      audioCtx.resume();
-    }
-
-    const beatSec = 0.42;
-    let cursor = audioCtx.currentTime + 0.05;
-    let totalMs = 0;
-
-    melody.forEach(([freq, beats]) => {
-      const dur = beats * beatSec;
-      playNote(freq, cursor, dur);
-      cursor += dur;
-      totalMs += dur * 1000;
-    });
-
-    melodyTimer = setTimeout(scheduleLoop, totalMs + 350);
   }
 
   function stopMusic() {
-    isPlaying = false;
-    clearTimeout(melodyTimer);
     if (bgAudio) {
       bgAudio.pause();
     }
-    if (audioCtx) {
-      audioCtx.close().catch(() => {});
-      audioCtx = null;
-    }
-    usingMp3 = false;
-    musicToggle.classList.remove("playing");
-    musicToggle.setAttribute("aria-pressed", "false");
-    if (musicLabel) musicLabel.textContent = "Play Music";
+    setPlayingUI(false);
+  }
+
+  function startMusic() {
+    if (!bgAudio) return;
+    bgAudio.play().then(() => {
+      setPlayingUI(true);
+    }).catch(() => {
+      setPlayingUI(false);
+    });
   }
 
   musicToggle.addEventListener("click", () => {
     if (isPlaying) {
       stopMusic();
-      return;
-    }
-
-    isPlaying = true;
-    musicToggle.classList.add("playing");
-    musicToggle.setAttribute("aria-pressed", "true");
-    if (musicLabel) musicLabel.textContent = "Pause Music";
-
-    if (bgAudio) {
-      bgAudio.play().then(() => {
-        usingMp3 = true;
-      }).catch(() => {
-        usingMp3 = false;
-        scheduleLoop();
-      });
     } else {
-      scheduleLoop();
+      startMusic();
     }
   });
+
+  // Auto-play user's song when home page opens (or on first tap if browser blocks autoplay)
+  startMusic();
+
+  document.addEventListener("pointerdown", () => {
+    if (!isPlaying && bgAudio && bgAudio.paused) {
+      startMusic();
+    }
+  }, { once: true });
 
   // ===== Particles, Hearts & Confetti Canvas =====
   const canvas = document.getElementById("heroParticles");
@@ -137,7 +93,7 @@
       x: x ?? Math.random() * cw,
       y: y ?? Math.random() * ch,
       size: burst ? 6 + Math.random() * 7 : 4 + Math.random() * 6,
-      vx: burst ? (Math.random() - 0.5) * 6 : (Math.random() - 0.5) * 0.4,
+      vx: burst ? (Math.random() - 0.5) * 6.5 : (Math.random() - 0.5) * 0.4,
       vy: burst ? -2.5 - Math.random() * 4.5 : -(0.3 + Math.random() * 0.6),
       gravity: burst ? 0.08 : 0,
       alpha: burst ? 1 : 0.35 + Math.random() * 0.45,
@@ -152,7 +108,7 @@
     particles = Array.from({ length: count }, () => makeParticle());
   }
 
-  function spawnBurst(originX, originY, count = 26) {
+  function spawnBurst(originX, originY, count = 28) {
     for (let i = 0; i < count; i++) {
       particles.push(makeParticle(originX, originY, true));
     }
@@ -208,9 +164,11 @@
     requestAnimationFrame(renderParticles);
   }
 
-  // ===== Stage 1 -> Stage 2: 3D Envelope Open =====
+  // ===== Stage 1 -> Stage 2: Envelope Open -> Blended Photo + Blow Candle =====
+  const bubuBg = document.getElementById("bubuBg");
+  const gfBg = document.getElementById("gfBg");
   const envelopeStage = document.getElementById("envelopeStage");
-  const cardStage = document.getElementById("cardStage");
+  const celebrateStage = document.getElementById("celebrateStage");
   const openEnvelopeBtn = document.getElementById("openEnvelopeBtn");
 
   openEnvelopeBtn.addEventListener("click", () => {
@@ -218,63 +176,52 @@
     openEnvelopeBtn.classList.add("opening");
 
     const rect = openEnvelopeBtn.getBoundingClientRect();
-    spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 32);
+    spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 34);
 
     setTimeout(() => {
+      bubuBg.setAttribute("hidden", "");
+      gfBg.removeAttribute("hidden");
       envelopeStage.setAttribute("hidden", "");
-      cardStage.removeAttribute("hidden");
+      celebrateStage.removeAttribute("hidden");
     }, 680);
   });
 
-  // ===== Interactive Candle Blow (Idea 1) =====
+  // ===== Blow Your Candle -> Opens surprise/surprise.html =====
   const interactiveCake = document.getElementById("interactiveCake");
   const blowBtn = document.getElementById("blowBtn");
   const cakeStatus = document.getElementById("cakeStatus");
-  const openSurpriseBtn = document.getElementById("openSurpriseBtn");
   const candles = document.querySelectorAll(".candle");
   let candlesBlown = false;
 
-  function blowOutCandles() {
+  function blowAndOpenSurprise() {
     if (candlesBlown) return;
     candlesBlown = true;
 
     candles.forEach((candle, idx) => {
       setTimeout(() => {
         candle.classList.add("blown");
-      }, idx * 140);
+      }, idx * 120);
     });
 
     const rect = interactiveCake.getBoundingClientRect();
-    spawnBurst(rect.left + rect.width / 2, rect.top + 10, 45);
+    spawnBurst(rect.left + rect.width / 2, rect.top + 10, 50);
 
-    cakeStatus.textContent = "Wish made! May all your dreams come true, Pagili Maa! ✨💖";
-    blowBtn.textContent = "Wish Granted ✨";
+    cakeStatus.textContent = "Wish made! Opening your surprise... ✨💖";
     blowBtn.disabled = true;
-    openSurpriseBtn.classList.add("celebrate-pulse");
+
+    setTimeout(() => {
+      window.location.href = "surprise/surprise.html";
+    }, 1350);
   }
 
-  interactiveCake.addEventListener("click", blowOutCandles);
+  interactiveCake.addEventListener("click", blowAndOpenSurprise);
   interactiveCake.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      blowOutCandles();
+      blowAndOpenSurprise();
     }
   });
-  blowBtn.addEventListener("click", blowOutCandles);
-
-  // ===== Open Your Surprise (navigates to untouched surprise/surprise.html) =====
-  openSurpriseBtn.addEventListener("click", () => {
-    window.location.href = "surprise/surprise.html";
-  });
-
-  // ===== Heart Burst Button =====
-  const heartBurstBtn = document.getElementById("heartBurstBtn");
-  heartBurstBtn.addEventListener("click", () => {
-    heartBurstBtn.classList.toggle("liked");
-    heartBurstBtn.textContent = heartBurstBtn.classList.contains("liked") ? "♥" : "♡";
-    const rect = heartBurstBtn.getBoundingClientRect();
-    spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 20);
-  });
+  blowBtn.addEventListener("click", blowAndOpenSurprise);
 
   // ===== Interactive Modal for Navbar Links =====
   const modalBackdrop = document.getElementById("modalBackdrop");
@@ -304,7 +251,7 @@
       icon: "🎁",
       title: "Birthday Surprises",
       body: `
-        <p>Blow out your birthday candles on the card and tap <strong>Open Your Surprise</strong> for your special fireworks &amp; message! 💖</p>
+        <p>Open the royal envelope and blow out your birthday candles to launch your special surprise! 💖</p>
       `,
     },
     wishes: {

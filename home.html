@@ -7,16 +7,25 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Great+Vibes&family=Poppins:wght@300;400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:wght@600;700&family=Great+Vibes&family=Poppins:wght@300;400;500;600&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="home.css" />
 </head>
 <body>
-  <!-- Bubu & Dudu Pastel Pink Background -->
-  <div class="bubu-bg" aria-hidden="true">
-    <img src="assets/bubu-dudu-bg.jpg" alt="" class="bubu-bg-img" />
+  <!-- Stage 1 Background: Bubu & Dudu Pastel Pink -->
+  <div class="bubu-bg" id="bubuBg" aria-hidden="true">
+    <picture>
+      <source media="(max-width: 768px)" srcset="assets/bubu-dudu-mobile.jpg" />
+      <img src="assets/bubu-dudu-bg.jpg" alt="" class="bubu-bg-img" />
+    </picture>
     <div class="bubu-bg-veil"></div>
+  </div>
+
+  <!-- Stage 2 Background: Her Photo Blended in Pink Theme -->
+  <div class="gf-bg" id="gfBg" hidden aria-hidden="true">
+    <img src="assets/gf-home.jpg" alt="" class="gf-bg-img" />
+    <div class="gf-bg-pink-overlay"></div>
   </div>
 
   <!-- Floating Hearts & Confetti Canvas -->
@@ -75,12 +84,12 @@
 
   <!-- Main Interactive Stage -->
   <main class="stage-wrapper" id="home">
-    <!-- Stage 1: 3D Royal Pink Envelope (Idea 3) -->
+    <!-- Stage 1: 3D Royal Pink Envelope -->
     <section class="envelope-stage" id="envelopeStage" aria-label="Birthday Card Envelope">
       <div class="envelope-intro">
         <p class="eyebrow">♥ A Special Delivery ♥</p>
         <h1 class="stage-title">For My Cutie Princess</h1>
-        <p class="date-pill">✨ 03 • 01 • 2005 ✨</p>
+        <p class="simple-date">✨ 03.01.2005 ✨</p>
       </div>
 
       <button
@@ -103,80 +112,49 @@
       <p class="tap-hint">Tap the royal envelope to open 💌</p>
     </section>
 
-    <!-- Stage 2: Celebration Card with Photo + Interactive Candle Blow (Idea 1 + Idea 3) -->
-    <section class="card-stage" id="cardStage" hidden aria-label="Birthday Celebration Card">
-      <article class="royal-card">
-        <div class="card-ribbon" aria-hidden="true"></div>
-
-        <!-- Special Date Milestone -->
-        <div class="milestone-badge">
-          <span>🎂 Born 03.01.2005</span>
-          <span class="dot-sep">•</span>
+    <!-- Stage 2: Full-Screen Blended Photo + Blow Your Candle -->
+    <section class="celebrate-stage" id="celebrateStage" hidden aria-label="Birthday Wish & Candle Blow">
+      <div class="celebrate-top">
+        <p class="simple-date dark">
+          <span>🎂 03.01.2005</span>
+          <span>•</span>
           <span id="daysCounter">Celebrating You</span>
-        </div>
-
-        <!-- Girlfriend Photo in Glowing Frame -->
-        <div class="photo-frame-wrap">
-          <span class="photo-ring" aria-hidden="true"></span>
-          <img
-            src="assets/gf-home.jpg"
-            alt="Pagili Maa"
-            class="gf-photo"
-          />
-          <span class="photo-badge" aria-hidden="true">👑</span>
-        </div>
-
-        <h1 class="card-heading">
-          <span class="heading-serif">Happy Birthday</span>
-          <span class="heading-script">Pagili Maa ♡</span>
-        </h1>
-
-        <p class="card-message">
-          Every moment with you feels like magic. May your smile always shine this bright, my forever princess. 💖
         </p>
 
-        <!-- Interactive Birthday Cake with 3 Lit Candles -->
-        <div class="cake-zone" id="cakeZone">
-          <div class="interactive-cake" id="interactiveCake" role="button" tabindex="0" aria-label="Tap to blow out the birthday candles">
-            <div class="candles-row">
-              <div class="candle" data-candle="1">
-                <span class="flame"></span>
-                <span class="smoke"></span>
-              </div>
-              <div class="candle" data-candle="2">
-                <span class="flame"></span>
-                <span class="smoke"></span>
-              </div>
-              <div class="candle" data-candle="3">
-                <span class="flame"></span>
-                <span class="smoke"></span>
-              </div>
-            </div>
-            <div class="cake-top-tier">
-              <span class="cake-drip"></span>
-            </div>
-            <div class="cake-bottom-tier"></div>
-            <div class="cake-plate"></div>
+        <h1 class="celebrate-title">
+          <span class="title-top">Happy Birthday</span>
+          <span class="title-script">Pagili Maa ♡</span>
+        </h1>
+
+        <p class="birthday-wish">
+          “To the girl who turns every ordinary moment into magic — may your smile always shine, your dreams all come true, and your heart stay wrapped in love forever. ♥”
+        </p>
+      </div>
+
+      <div class="candle-wish-zone">
+        <div class="unique-candles" id="interactiveCake" role="button" tabindex="0" aria-label="Tap to blow out the 22 birthday candles">
+          <div class="num-candle candle" data-candle="1">
+            <span class="flame"></span>
+            <span class="smoke"></span>
+            <span class="num-digit">2</span>
           </div>
+          <div class="num-candle candle" data-candle="2">
+            <span class="flame"></span>
+            <span class="smoke"></span>
+            <span class="num-digit">2</span>
+          </div>
+        </div>
+        <div class="glow-arc" aria-hidden="true"></div>
 
-          <p class="cake-status" id="cakeStatus">Tap the candles to blow &amp; make a wish! 🕯️</p>
+        <p class="cake-status" id="cakeStatus">Tap the candles to blow &amp; unlock your surprise 🕯️</p>
 
-          <button type="button" class="blow-btn" id="blowBtn">
-            Blow Candles 🌬️
+        <div class="celebrate-actions">
+          <button type="button" class="btn-primary" id="blowBtn">
+            <span>Blow Your Candle</span>
+            <span aria-hidden="true">🌬️✨</span>
           </button>
         </div>
-
-        <!-- Final CTA -->
-        <div class="card-actions">
-          <button type="button" class="btn-primary" id="openSurpriseBtn">
-            <span aria-hidden="true">🎁</span>
-            <span>Open Your Surprise</span>
-          </button>
-          <button type="button" class="btn-heart-circle" id="heartBurstBtn" aria-label="Send love">
-            ♡
-          </button>
-        </div>
-      </article>
+      </div>
     </section>
   </main>
 
@@ -190,8 +168,8 @@
     </div>
   </div>
 
-  <!-- Optional custom MP3 audio (falls back to Web Audio tune if not present) -->
-  <audio id="bgAudio" src="assets/song.mp3" loop preload="none"></audio>
+  <!-- Custom MP3 audio inside music/ folder (falls back to Web Audio tune if not present) -->
+  <audio id="bgAudio" src="music/song.mp3" loop preload="auto"></audio>
 
   <script src="home.js"></script>
 </body>
