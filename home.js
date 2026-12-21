@@ -183,27 +183,6 @@
     }
   });
 
-  // ===== Mobile Carousel Pagination Dots =====
-  const cardsGrid = document.getElementById("cardsGrid");
-  const dots = document.querySelectorAll("#carouselDots .dot");
-
-  cardsGrid.addEventListener("scroll", () => {
-    const cardWidth = cardsGrid.clientWidth;
-    if (!cardWidth) return;
-    const index = Math.round(cardsGrid.scrollLeft / cardWidth);
-    dots.forEach((dot, i) => dot.classList.toggle("active", i === index));
-  });
-
-  dots.forEach((dot, i) => {
-    dot.style.cursor = "pointer";
-    dot.addEventListener("click", () => {
-      cardsGrid.scrollTo({
-        left: i * cardsGrid.clientWidth,
-        behavior: "smooth",
-      });
-    });
-  });
-
   // ===== Floating Hearts & Sparkles + Heart Burst Button =====
   const canvas = document.getElementById("heroParticles");
   const ctx = canvas.getContext("2d");

@@ -207,7 +207,7 @@ body {
 /* ===== Hero Section ===== */
 .hero {
   position: relative;
-  min-height: 640px;
+  min-height: 100dvh;
   padding-top: 68px;
   display: flex;
   align-items: center;
@@ -693,9 +693,9 @@ body {
   }
 
   .hero {
-    min-height: auto;
+    min-height: 100dvh;
     padding-top: 60px;
-    align-items: flex-start;
+    align-items: stretch;
     background: linear-gradient(180deg, #ffe5f0 0%, #ffd4e7 48%, #f9bdd8 100%);
   }
 
@@ -762,32 +762,22 @@ body {
 
   .hero-mobile-cake {
     display: block;
-    margin: 16px -18px 0;
-    height: clamp(270px, 38vh, 340px);
+    margin: 18px -18px 0;
+    height: clamp(300px, 44dvh, 420px);
     position: relative;
     overflow: hidden;
   }
 
-  .hero-mobile-cake::before,
-  .hero-mobile-cake::after {
+  .hero-mobile-cake::before {
     content: "";
     position: absolute;
+    top: 0;
     left: 0;
     right: 0;
+    height: 54px;
     z-index: 1;
     pointer-events: none;
-  }
-
-  .hero-mobile-cake::before {
-    top: 0;
-    height: 54px;
     background: linear-gradient(180deg, rgba(252, 206, 227, 0.98) 0%, rgba(252, 206, 227, 0) 100%);
-  }
-
-  .hero-mobile-cake::after {
-    bottom: 0;
-    height: 28px;
-    background: linear-gradient(0deg, var(--blush-bg) 0%, rgba(253, 245, 248, 0) 100%);
   }
 
   .hero-mobile-cake img {
