@@ -157,7 +157,7 @@
   }
 
   document.getElementById("openSurpriseBtn").addEventListener("click", () => {
-    openModal("surprise");
+    window.location.href = "surprise/surprise.html";
   });
 
   document.querySelectorAll("[data-open]").forEach((btn) => {
