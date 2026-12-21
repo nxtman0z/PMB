@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>For My Love — Happy Birthday Pagili Maa</title>
+  <title>For Pagili Maa — Happy Birthday ♡</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -13,27 +13,35 @@
   <link rel="stylesheet" href="home.css" />
 </head>
 <body>
+  <!-- Bubu & Dudu Pastel Pink Background -->
+  <div class="bubu-bg" aria-hidden="true">
+    <img src="assets/bubu-dudu-bg.jpg" alt="" class="bubu-bg-img" />
+    <div class="bubu-bg-veil"></div>
+  </div>
+
+  <!-- Floating Hearts & Confetti Canvas -->
+  <canvas id="heroParticles" aria-hidden="true"></canvas>
+
   <!-- Top Navigation -->
   <header class="navbar">
     <div class="nav-inner">
-      <a href="#home" class="brand" aria-label="For My Love Home">
+      <a href="#home" class="brand" aria-label="For Pagili Maa Home">
         <span class="brand-icon" aria-hidden="true">
-          <svg viewBox="0 0 36 28" width="30" height="24" fill="none">
+          <svg viewBox="0 0 36 28" width="28" height="22" fill="none">
             <path d="M16 24C16 24 4 16.5 4 9.2C4 5.5 7 3 10.3 3C12.7 3 14.8 4.4 16 6.4C17.2 4.4 19.3 3 21.7 3C25 3 28 5.5 28 9.2C28 16.5 16 24 16 24Z" stroke="#e94b86" stroke-width="2" fill="rgba(255,155,193,0.35)"/>
             <path d="M23 19C26.5 19 32 14.5 32 9.5C32 6.8 29.8 5 27.5 5" stroke="#ff82b2" stroke-width="1.6" stroke-linecap="round"/>
           </svg>
         </span>
-        <span class="brand-text">For My Love</span>
+        <span class="brand-text">For Pagili Maa</span>
         <span class="brand-heart" aria-hidden="true">♡</span>
       </a>
 
       <nav class="nav-links" id="navLinks" aria-label="Primary Navigation">
         <a href="#home" class="nav-link active">Home</a>
-        <a href="#special" class="nav-link" data-modal="letter">About You</a>
-        <a href="#special" class="nav-link" data-modal="memories">Memories</a>
-        <a href="#special" class="nav-link" data-modal="surprises">Surprises</a>
-        <a href="#special" class="nav-link" data-modal="memories">Gallery</a>
-        <a href="#special" class="nav-link" data-modal="wishes">Message</a>
+        <a href="#about" class="nav-link" data-modal="letter">About You</a>
+        <a href="#memories" class="nav-link" data-modal="memories">Memories</a>
+        <a href="#surprises" class="nav-link" data-modal="surprises">Surprises</a>
+        <a href="#message" class="nav-link" data-modal="wishes">Message</a>
       </nav>
 
       <div class="nav-actions">
@@ -56,71 +64,123 @@
       </div>
     </div>
 
-    <!-- Mobile Dropdown Menu -->
     <div class="mobile-menu" id="mobileMenu" hidden>
       <a href="#home" class="mobile-link active">Home</a>
-      <a href="#special" class="mobile-link" data-modal="letter">About You</a>
-      <a href="#special" class="mobile-link" data-modal="memories">Memories</a>
-      <a href="#special" class="mobile-link" data-modal="surprises">Surprises</a>
-      <a href="#special" class="mobile-link" data-modal="memories">Gallery</a>
-      <a href="#special" class="mobile-link" data-modal="wishes">Message</a>
+      <a href="#about" class="mobile-link" data-modal="letter">About You</a>
+      <a href="#memories" class="mobile-link" data-modal="memories">Memories</a>
+      <a href="#surprises" class="mobile-link" data-modal="surprises">Surprises</a>
+      <a href="#message" class="mobile-link" data-modal="wishes">Message</a>
     </div>
   </header>
 
-  <!-- Hero Section -->
-  <section class="hero" id="home">
-    <div class="hero-bg" aria-hidden="true">
-      <picture>
-        <source media="(max-width: 768px)" srcset="assets/hero-mobile.jpg" />
-        <img src="assets/hero-bg.jpg" alt="" class="hero-bg-img" />
-      </picture>
-      <div class="hero-gradient-mask"></div>
-    </div>
+  <!-- Main Interactive Stage -->
+  <main class="stage-wrapper" id="home">
+    <!-- Stage 1: 3D Royal Pink Envelope (Idea 3) -->
+    <section class="envelope-stage" id="envelopeStage" aria-label="Birthday Card Envelope">
+      <div class="envelope-intro">
+        <p class="eyebrow">♥ A Special Delivery ♥</p>
+        <h1 class="stage-title">For My Cutie Princess</h1>
+        <p class="date-pill">✨ 03 • 01 • 2005 ✨</p>
+      </div>
 
-    <!-- Fairy Lights & Floating Butterflies/Hearts -->
-    <div class="fairy-lights" aria-hidden="true">
-      <span></span><span></span><span></span><span></span><span></span>
-      <span></span><span></span><span></span><span></span><span></span>
-    </div>
-    <canvas id="heroParticles" aria-hidden="true"></canvas>
+      <button
+        type="button"
+        class="envelope-3d"
+        id="openEnvelopeBtn"
+        aria-label="Tap to open your birthday card"
+      >
+        <span class="env-shadow"></span>
+        <span class="env-back"></span>
+        <span class="env-letter-peek">
+          <span class="peek-script">Happy Birthday</span>
+          <span class="peek-sub">Pagili Maa ♡</span>
+        </span>
+        <span class="env-flap"></span>
+        <span class="env-front"></span>
+        <span class="wax-seal" aria-hidden="true">♥</span>
+      </button>
 
-    <div class="hero-inner">
-      <div class="hero-content">
-        <p class="hero-eyebrow">♥ To the Most Beautiful Person ♥</p>
-        <h1 class="hero-title">
-          <span class="title-main">Happy Birthday</span>
-          <span class="title-script">My Love <span class="title-heart">♡</span></span>
-        </h1>
+      <p class="tap-hint">Tap the royal envelope to open 💌</p>
+    </section>
 
-        <div class="ornament-divider" aria-hidden="true">
-          <span class="line"></span>
-          <span class="curl">❦</span>
-          <span class="heart">♥</span>
-          <span class="curl flip">❦</span>
-          <span class="line"></span>
+    <!-- Stage 2: Celebration Card with Photo + Interactive Candle Blow (Idea 1 + Idea 3) -->
+    <section class="card-stage" id="cardStage" hidden aria-label="Birthday Celebration Card">
+      <article class="royal-card">
+        <div class="card-ribbon" aria-hidden="true"></div>
+
+        <!-- Special Date Milestone -->
+        <div class="milestone-badge">
+          <span>🎂 Born 03.01.2005</span>
+          <span class="dot-sep">•</span>
+          <span id="daysCounter">Celebrating You</span>
         </div>
 
-        <p class="hero-copy">
-          Every moment with you is a beautiful blessing.<br class="desktop-br" />
-          You make my world complete in every single way.<br class="desktop-br" />
-          Today is all about you, your happiness, your dreams<br class="desktop-br" />
-          and the love we share. <span class="inline-heart">♥</span>
+        <!-- Girlfriend Photo in Glowing Frame -->
+        <div class="photo-frame-wrap">
+          <span class="photo-ring" aria-hidden="true"></span>
+          <img
+            src="assets/gf-home.jpg"
+            alt="Pagili Maa"
+            class="gf-photo"
+          />
+          <span class="photo-badge" aria-hidden="true">👑</span>
+        </div>
+
+        <h1 class="card-heading">
+          <span class="heading-serif">Happy Birthday</span>
+          <span class="heading-script">Pagili Maa ♡</span>
+        </h1>
+
+        <p class="card-message">
+          Every moment with you feels like magic. May your smile always shine this bright, my forever princess. 💖
         </p>
 
-        <div class="hero-cta">
+        <!-- Interactive Birthday Cake with 3 Lit Candles -->
+        <div class="cake-zone" id="cakeZone">
+          <div class="interactive-cake" id="interactiveCake" role="button" tabindex="0" aria-label="Tap to blow out the birthday candles">
+            <div class="candles-row">
+              <div class="candle" data-candle="1">
+                <span class="flame"></span>
+                <span class="smoke"></span>
+              </div>
+              <div class="candle" data-candle="2">
+                <span class="flame"></span>
+                <span class="smoke"></span>
+              </div>
+              <div class="candle" data-candle="3">
+                <span class="flame"></span>
+                <span class="smoke"></span>
+              </div>
+            </div>
+            <div class="cake-top-tier">
+              <span class="cake-drip"></span>
+            </div>
+            <div class="cake-bottom-tier"></div>
+            <div class="cake-plate"></div>
+          </div>
+
+          <p class="cake-status" id="cakeStatus">Tap the candles to blow &amp; make a wish! 🕯️</p>
+
+          <button type="button" class="blow-btn" id="blowBtn">
+            Blow Candles 🌬️
+          </button>
+        </div>
+
+        <!-- Final CTA -->
+        <div class="card-actions">
           <button type="button" class="btn-primary" id="openSurpriseBtn">
-            <span class="btn-icon" aria-hidden="true">🎁</span>
+            <span aria-hidden="true">🎁</span>
             <span>Open Your Surprise</span>
           </button>
           <button type="button" class="btn-heart-circle" id="heartBurstBtn" aria-label="Send love">
             ♡
           </button>
         </div>
-      </div>
-    </div>
-  </section>
+      </article>
+    </section>
+  </main>
 
-  <!-- Interactive Modal for Cards & Surprise -->
+  <!-- Interactive Modal for Navbar Links -->
   <div class="modal-backdrop" id="modalBackdrop" hidden>
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <button type="button" class="modal-close" id="modalClose" aria-label="Close modal">✕</button>
@@ -129,6 +189,9 @@
       <div class="modal-body" id="modalBody"></div>
     </div>
   </div>
+
+  <!-- Optional custom MP3 audio (falls back to Web Audio tune if not present) -->
+  <audio id="bgAudio" src="assets/song.mp3" loop preload="none"></audio>
 
   <script src="home.js"></script>
 </body>
