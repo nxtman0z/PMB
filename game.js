@@ -225,9 +225,9 @@
 
   function pickHeartType() {
     const r = Math.random();
-    if (r < 0.09) return { type: "golden", points: 5, emoji: "💛" };
-    if (r < 0.23) return { type: "rainbow", points: 3, emoji: "🌈" };
-    return { type: "pink", points: 1, emoji: "💖" };
+    if (r < 0.09) return { type: "golden", points: 5, emoji: "🩷" };
+    if (r < 0.23) return { type: "rainbow", points: 3, emoji: "💙" };
+    return { type: "pink", points: 1, emoji: "❤️" };
   }
 
   function spawnHeart() {
@@ -352,19 +352,19 @@
         who: "dudu",
         avatar: "🐻",
         name: "Dudu",
-        text: `Bubu! Tumne 20 seconds mein ${finalScore} hearts catch kiye! 🥺❤️`,
+        text: `Bubu ❤️ Tumne 20 seconds mein ${finalScore} hearts catch kiye! 🥺❤️`,
       },
       {
         who: "bubu",
         avatar: "🐼",
         name: "Bubu (You)",
-        text: "Hehe! Dekha meri speed? Ab mera birthday gift do! 😤🎁",
+        text: "Hehe Dekha meri speed? Ab mera birthday gift do! 😘🎁",
       },
       {
         who: "dudu",
         avatar: "🐻",
         name: "Dudu",
-        text: "Tumne jitne bhi hearts collect kiye, woh sab tumhare hain... par ek heart abhi bhi missing hai! 💓",
+        text: "Tumne jitne bhi hearts collect kiye, woh sab tumhare hain... par ek heart abhi bhi missing hai 💓",
       },
       {
         who: "bubu",
@@ -376,7 +376,7 @@
         who: "dudu",
         avatar: "🐻",
         name: "Dudu",
-        text: "Woh mera dil hai, jo kab ka tumhara ho chuka hai! Happy Birthday, Pagili Maa! 🥹❤️",
+        text: "Woh mera dil hai, jo kab ka tumhara ho chuka hai! Happy Birthday Mo Pagili Maa 🥹❤️",
       },
     ];
 
