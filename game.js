@@ -22,9 +22,14 @@
   const resultScoreEl = document.getElementById("resultScore");
   const resultMessageEl = document.getElementById("resultMessage");
   const bubuChatBox = document.getElementById("bubuChatBox");
+  const bubuVideoStage = document.getElementById("bubuVideoStage");
+  const videoProgressFill = document.getElementById("videoProgressFill");
+  const videoHeartsLayer = document.getElementById("videoHeartsLayer");
+  const bearsActorWrap = document.getElementById("bearsActorWrap");
+  const videoCaptionBubble = document.getElementById("videoCaptionBubble");
   const resultActions = document.getElementById("resultActions");
+  const replaySceneBtn = document.getElementById("replaySceneBtn");
   const playAgainBtn = document.getElementById("playAgainBtn");
-  const readLetterBtn = document.getElementById("readSpecialLetterBtn");
 
   if (!welcomeScreen || !gameArena) return;
 
@@ -39,6 +44,7 @@
   let spawnInterval = null;
   let toastTimeout = null;
   let chatTimeouts = [];
+  let videoInterval = null;
   let lastToastAt = 0;
 
   const funnyMessages = [
@@ -134,12 +140,14 @@
     clearInterval(countdownInterval);
     clearInterval(gameTimerInterval);
     clearInterval(spawnInterval);
+    clearInterval(videoInterval);
     clearTimeout(toastTimeout);
     chatTimeouts.forEach((t) => clearTimeout(t));
     chatTimeouts = [];
     countdownInterval = null;
     gameTimerInterval = null;
     spawnInterval = null;
+    videoInterval = null;
     toastTimeout = null;
   }
 
@@ -336,6 +344,8 @@
 
   function playBubuDuduConversation(finalScore) {
     bubuChatBox.innerHTML = "";
+    bubuChatBox.removeAttribute("hidden");
+    bubuVideoStage.setAttribute("hidden", "");
     resultActions.setAttribute("hidden", "");
 
     const messages = [
@@ -367,7 +377,7 @@
         who: "dudu",
         avatar: "🐻",
         name: "Dudu",
-        text: "Woh mera dil hai, jo kab ka tumhara ho chuka hai! Happy Birthday, Pagili Maa! 🥹❤️",
+        text: "Woh mera dil hai, jo kab ka tumhara ho chuka hai! 🥹❤️",
       },
     ];
 
@@ -386,13 +396,72 @@
         sfx.catchPink();
 
         if (index === messages.length - 1) {
-          sfx.gift();
-          resultActions.removeAttribute("hidden");
+          const startVideoTimer = setTimeout(() => {
+            playBubuDuduAnimatedVideo();
+          }, 1100);
+          chatTimeouts.push(startVideoTimer);
         }
       }, index * 950);
 
       chatTimeouts.push(timer);
     });
+  }
+
+  function spawnVideoHeart() {
+    if (!videoHeartsLayer) return;
+    const h = document.createElement("span");
+    h.className = "v-heart";
+    const icons = ["❤️", "💖", "💕", "✨"];
+    h.textContent = icons[Math.floor(Math.random() * icons.length)];
+    h.style.left = `${10 + Math.random() * 80}%`;
+    videoHeartsLayer.appendChild(h);
+    setTimeout(() => h.remove(), 2600);
+  }
+
+  function playBubuDuduAnimatedVideo() {
+    clearInterval(videoInterval);
+    bubuVideoStage.removeAttribute("hidden");
+    resultActions.setAttribute("hidden", "");
+    videoHeartsLayer.innerHTML = "";
+    videoProgressFill.style.width = "0%";
+
+    // Scene 1: Dudu hugs Bubu -> "Happy Birthday Mo Pagili Maa ❤️"
+    bearsActorWrap.className = "bears-actor-wrap scene-hug";
+    videoCaptionBubble.textContent = "Happy Birthday Mo Pagili Maa ❤️";
+    sfx.catchRainbow();
+
+    let elapsed = 0;
+    const totalMs = 7000;
+    let switchedToPropose = false;
+
+    videoInterval = setInterval(() => {
+      elapsed += 250;
+      const pct = Math.min(100, (elapsed / totalMs) * 100);
+      videoProgressFill.style.width = `${pct}%`;
+
+      if (elapsed % 500 === 0) {
+        spawnVideoHeart();
+      }
+
+      // Scene 2 at 3.5s: Dudu proposes -> "I Love You Mo Gelhi Maa ❤️"
+      if (!switchedToPropose && elapsed >= 3500) {
+        switchedToPropose = true;
+        bearsActorWrap.className = "bears-actor-wrap scene-propose";
+        videoCaptionBubble.textContent = "I Love You Mo Gelhi Maa ❤️";
+        videoCaptionBubble.style.animation = "none";
+        void videoCaptionBubble.offsetWidth;
+        videoCaptionBubble.style.animation = "";
+        sfx.gift();
+        spawnVideoHeart();
+        spawnVideoHeart();
+      }
+
+      if (elapsed >= totalMs) {
+        clearInterval(videoInterval);
+        videoInterval = null;
+        resultActions.removeAttribute("hidden");
+      }
+    }, 250);
   }
 
   // ===== Button Wiring =====
@@ -401,16 +470,13 @@
     startCountdown();
   });
 
+  replaySceneBtn.addEventListener("click", () => {
+    sfx.click();
+    playBubuDuduAnimatedVideo();
+  });
+
   playAgainBtn.addEventListener("click", () => {
     sfx.click();
     startCountdown();
-  });
-
-  readLetterBtn.addEventListener("click", () => {
-    sfx.click();
-    const existingLetterLink = document.querySelector('.nav-link[data-modal="letter"]');
-    if (existingLetterLink) {
-      existingLetterLink.click();
-    }
   });
 })();
