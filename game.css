@@ -2,7 +2,8 @@
 .catch-love-section {
   position: relative;
   z-index: 2;
-  padding: 36px 16px 64px;
+  scroll-margin-top: 66px;
+  padding: 24px 16px 56px;
   background: transparent;
   overflow: hidden;
 }
@@ -37,7 +38,8 @@
   position: relative;
   max-width: 900px;
   margin: 0 auto;
-  padding: 20px 18px 26px;
+  scroll-margin-top: 70px;
+  padding: 18px 18px 22px;
   border-radius: 28px;
   background: rgba(255, 198, 225, 0.18);
   backdrop-filter: blur(10px);
@@ -555,12 +557,20 @@
 /* ===== Mobile & Reduced Motion ===== */
 @media (max-width: 600px) {
   .catch-love-section {
-    padding: 36px 12px 54px;
+    padding: 16px 12px 36px;
   }
 
   .game-shell {
-    padding: 18px 14px 22px;
+    padding: 14px 12px 16px;
     border-radius: 22px;
+  }
+
+  .game-topbar {
+    margin-bottom: 10px;
+  }
+
+  .game-hud {
+    margin-bottom: 10px;
   }
 
   .hud-pill {
@@ -569,7 +579,11 @@
   }
 
   .game-arena {
-    height: clamp(300px, 50dvh, 380px);
+    height: clamp(260px, 48dvh, 340px);
+  }
+
+  .heart-legend {
+    margin-top: 8px;
   }
 
   .funny-toast {

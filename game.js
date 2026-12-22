@@ -150,11 +150,20 @@
     funnyToast.setAttribute("hidden", "");
   }
 
+  const gameShell = document.querySelector(".game-shell");
+
+  function scrollGameIntoView() {
+    if (gameShell) {
+      gameShell.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
   // ===== Countdown (3 -> 2 -> 1 -> GO! ❤️) =====
   function startCountdown() {
     clearAllTimers();
     clearArenaHearts();
     isPlaying = false;
+    scrollGameIntoView();
 
     showScreen(countdownScreen);
     const steps = ["3...", "2...", "1...", "GO! ❤️"];
