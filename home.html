@@ -11,6 +11,7 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="home.css" />
+  <link rel="stylesheet" href="game.css" />
 </head>
 <body>
   <!-- Stage 1 Background: Bubu & Dudu Pastel Pink -->
@@ -47,6 +48,7 @@
 
       <nav class="nav-links" id="navLinks" aria-label="Primary Navigation">
         <a href="#home" class="nav-link active">Home</a>
+        <a href="#catchLoveGame" class="nav-link">Mini Game</a>
         <a href="#about" class="nav-link" data-modal="letter">About You</a>
         <a href="#memories" class="nav-link" data-modal="memories">Memories</a>
         <a href="#surprises" class="nav-link" data-modal="surprises">Surprises</a>
@@ -75,6 +77,7 @@
 
     <div class="mobile-menu" id="mobileMenu" hidden>
       <a href="#home" class="mobile-link active">Home</a>
+      <a href="#catchLoveGame" class="mobile-link">Mini Game ❤️</a>
       <a href="#about" class="mobile-link" data-modal="letter">About You</a>
       <a href="#memories" class="mobile-link" data-modal="memories">Memories</a>
       <a href="#surprises" class="mobile-link" data-modal="surprises">Surprises</a>
@@ -158,6 +161,109 @@
     </section>
   </main>
 
+  <!-- Separate Mini-Game Section: Catch My Love ❤️ -->
+  <section class="catch-love-section" id="catchLoveGame" aria-label="Catch My Love Birthday Mini Game">
+    <div class="game-bg-decor" aria-hidden="true">
+      <span class="decor-float d1">❤️</span>
+      <span class="decor-float d2">✨</span>
+      <span class="decor-float d3">🦋</span>
+      <span class="decor-float d4">💖</span>
+      <span class="decor-float d5">✨</span>
+      <span class="decor-float d6">🦋</span>
+    </div>
+
+    <div class="game-shell">
+      <div class="game-topbar">
+        <span class="game-badge">Catch My Love ❤️</span>
+        <button type="button" class="sound-toggle-btn" id="gameSoundToggle" aria-pressed="true">
+          <span id="gameSoundIcon" aria-hidden="true">🔊</span>
+          <span id="gameSoundLabel">Sound ON</span>
+        </button>
+      </div>
+
+      <!-- Screen 1: Welcome Screen -->
+      <div class="game-screen" id="gameWelcomeScreen">
+        <div class="welcome-heart-wrap" aria-hidden="true">
+          <svg viewBox="0 0 120 110" class="welcome-heart-svg">
+            <defs>
+              <linearGradient id="gameHeartGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ff85b8" />
+                <stop offset="55%" stop-color="#ff3d8b" />
+                <stop offset="100%" stop-color="#d6246d" />
+              </linearGradient>
+            </defs>
+            <path d="M60 98C60 98 14 68 14 36C14 19 27 8 42 8C51 8 57 13 60 19C63 13 69 8 78 8C93 8 106 19 106 36C106 68 60 98 60 98Z" fill="url(#gameHeartGrad)" />
+            <ellipse cx="40" cy="28" rx="8" ry="13" transform="rotate(-25 40 28)" fill="#ffffff" opacity="0.4" />
+          </svg>
+          <span class="sparkle-dot s1">✨</span>
+          <span class="sparkle-dot s2">✨</span>
+        </div>
+
+        <h2 class="game-cursive-heading">Hey Princess! 👑</h2>
+        <p class="game-subheading">Aaj tumhare liye ek special challenge hai!</p>
+        <p class="game-desc">
+          Let's see how many hearts you can catch in 20 seconds. Ready, my love?
+        </p>
+
+        <button type="button" class="game-btn-primary" id="startChallengeBtn">
+          <span>Start The Challenge ❤️</span>
+        </button>
+      </div>
+
+      <!-- Screen 2: Countdown Screen -->
+      <div class="game-screen" id="gameCountdownScreen" hidden>
+        <p class="countdown-caption">Get Ready, Princess...</p>
+        <div class="countdown-number" id="countdownNumber" aria-live="polite">3</div>
+      </div>
+
+      <!-- Screen 3: Main Gameplay Screen -->
+      <div class="game-screen" id="gamePlayScreen" hidden>
+        <div class="game-hud">
+          <div class="hud-pill hud-score">
+            <span>❤️ Score:</span>
+            <strong id="hudScore">0</strong>
+          </div>
+          <div class="hud-pill hud-timer" id="hudTimerBox">
+            <span>⏰ Time:</span>
+            <strong id="hudTimer">20s</strong>
+          </div>
+        </div>
+
+        <div class="game-arena" id="gameArena" aria-label="Heart catching play area">
+          <div class="funny-toast" id="funnyToast" hidden></div>
+        </div>
+
+        <div class="heart-legend" aria-hidden="true">
+          <span>💖 +1</span>
+          <span>🌈 +3</span>
+          <span>💛 +5</span>
+        </div>
+      </div>
+
+      <!-- Screen 4: Result + Cute Bubu & Dudu Conversation -->
+      <div class="game-screen" id="gameResultScreen" hidden>
+        <h2 class="game-cursive-heading">Time's Up, Princess! ❤️</h2>
+        <div class="result-score-pill">
+          <span>Hearts Collected:</span>
+          <strong id="resultScore">0</strong>
+        </div>
+        <p class="result-message" id="resultMessage"></p>
+
+        <!-- Bubu & Dudu Animated Chat -->
+        <div class="bubu-chat-box" id="bubuChatBox" aria-live="polite"></div>
+
+        <div class="result-actions" id="resultActions" hidden>
+          <button type="button" class="game-btn-secondary" id="playAgainBtn">
+            <span>Play Again 🔄</span>
+          </button>
+          <button type="button" class="game-btn-primary" id="readSpecialLetterBtn">
+            <span>Read Your Special Letter 💌</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Interactive Modal for Navbar Links -->
   <div class="modal-backdrop" id="modalBackdrop" hidden>
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -172,5 +278,6 @@
   <audio id="bgAudio" src="music/song.mp3" loop preload="auto"></audio>
 
   <script src="home.js"></script>
+  <script src="game.js"></script>
 </body>
 </html>
