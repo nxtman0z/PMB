@@ -69,50 +69,62 @@
     }
   }
 
-  function playTone(freq, duration, type = "sine", volume = 0.08, delay = 0) {
+  function playTone(freq, duration, type = "sine", volume = 0.3, delay = 0, endFreq = null) {
     const ctx = getSfxCtx();
     if (!ctx) return;
-    try {
-      const start = ctx.currentTime + delay;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, start);
-      gain.gain.setValueAtTime(0.001, start);
-      gain.gain.exponentialRampToValueAtTime(volume, start + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(start);
-      osc.stop(start + duration + 0.02);
-    } catch {
-      // Ignore audio errors gracefully
+
+    const trigger = () => {
+      try {
+        const start = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, start);
+        if (endFreq) {
+          osc.frequency.exponentialRampToValueAtTime(endFreq, start + duration);
+        }
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(volume, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + duration + 0.02);
+      } catch {
+        // Ignore audio errors gracefully
+      }
+    };
+
+    if (ctx.state === "suspended") {
+      ctx.resume().then(trigger).catch(() => {});
+    } else {
+      trigger();
     }
   }
 
   const sfx = {
-    click: () => playTone(520, 0.09, "triangle", 0.07),
-    countdown: () => playTone(660, 0.12, "sine", 0.07),
-    go: () => playTone(880, 0.22, "sine", 0.09),
-    catchPink: () => playTone(740, 0.11, "sine", 0.08),
+    click: () => playTone(520, 0.11, "triangle", 0.25, 0, 680),
+    countdown: () => playTone(660, 0.15, "sine", 0.28),
+    go: () => playTone(880, 0.26, "triangle", 0.32, 0, 1175),
+    catchPink: () => playTone(620, 0.14, "sine", 0.32, 0, 980),
     catchRainbow: () => {
-      playTone(660, 0.1, "sine", 0.08, 0);
-      playTone(880, 0.14, "sine", 0.08, 0.06);
+      playTone(660, 0.12, "sine", 0.3, 0, 880);
+      playTone(880, 0.16, "triangle", 0.3, 0.07, 1175);
     },
     catchGolden: () => {
-      playTone(784, 0.1, "triangle", 0.09, 0);
-      playTone(988, 0.12, "triangle", 0.09, 0.06);
-      playTone(1318, 0.2, "sine", 0.1, 0.12);
+      playTone(784, 0.12, "triangle", 0.34, 0);
+      playTone(988, 0.14, "triangle", 0.34, 0.07);
+      playTone(1318, 0.22, "sine", 0.36, 0.14);
     },
     finish: () => {
-      playTone(523, 0.14, "sine", 0.08, 0);
-      playTone(659, 0.14, "sine", 0.08, 0.1);
-      playTone(784, 0.26, "sine", 0.09, 0.2);
+      playTone(523, 0.16, "triangle", 0.3, 0);
+      playTone(659, 0.16, "triangle", 0.3, 0.11);
+      playTone(784, 0.3, "sine", 0.34, 0.22);
     },
     gift: () => {
-      playTone(587, 0.14, "triangle", 0.08, 0);
-      playTone(880, 0.24, "sine", 0.09, 0.1);
-      playTone(1174, 0.3, "sine", 0.09, 0.22);
+      playTone(587, 0.15, "triangle", 0.3, 0);
+      playTone(880, 0.22, "triangle", 0.32, 0.11);
+      playTone(1174, 0.32, "sine", 0.34, 0.22);
     },
   };
 
