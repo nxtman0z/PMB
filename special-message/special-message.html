@@ -1,0 +1,59 @@
+<html>
+<head>
+    <meta charset="utf-8">
+</head>
+
+<body id="bgc">
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+    <title>surprise five</title>
+    <meta name="language" content="en-US">
+    <link href="special-message.css" rel="stylesheet" type="text/css">
+    <script type="text/javascript" src="JS/js.js"></script>
+    <script type="text/javascript" src="JS/main.js"></script>
+
+    <div class="mb-box">
+        <div class="bb">
+            <h2>A Small letter for Sipra❤️</h2>
+            <div class="bb_text">
+                <div id="code">
+                    Happy Birthday, Gelha🎀
+On this special day, I just want to remind you how much you mean to me. Your smile lights up my world, and your presence makes every moment beautiful. I feel lucky to have you in my life. May your birthday be filled with love, laughter, and all the happiness you truly deserve. Keep shining like the star you are. I'm always here for you, today and always.
+Love you forever ❤️
+                </div>
+            </div>
+            <p class="bb_myname">
+                -Yours Sandeepp<br>
+            </p>
+        </div>
+    </div>
+
+    <audio id="media" src="../music/kitna kuch kehna.mp3" autoplay loop preload="auto"></audio>
+
+    <script>
+        Element.prototype.typewriter = function () {
+            var element = this,
+                content = element.innerHTML,
+                index = 0;
+            element.innerHTML = "";
+            var timer = setInterval(function () {
+                var currentChar = content.substr(index, 1);
+                if (currentChar === "<") {
+                    index = content.indexOf(">", index) + 1;
+                } else {
+                    index++;
+                }
+                element.innerHTML = content.substring(0, index) + (index & 1 ? "_" : "");
+                if (index >= content.length) {
+                    clearInterval(timer);
+                }
+            }, 150);
+            return this;
+        };
+        document.getElementById("code").typewriter();
+    </script>
+  
+    <script type="text/javascript" src="count.js"></script>
+    <script type="text/javascript" async="" src="su.js"></script>
+
+</body>
+</html>

@@ -247,11 +247,12 @@
         <p>Every laugh and moment with you is already saved in my heart forever. ✨</p>
       `,
     },
-    surprises: {
-      icon: "🎁",
-      title: "Birthday Surprises",
+    gallery: {
+      icon: "🖼️",
+      title: "Our Gallery",
       body: `
-        <p>Open the royal envelope and blow out your birthday candles to launch your special surprise! 💖</p>
+        <p>Our special Photo Gallery section is coming next!</p>
+        <p>Every smile and cute moment of yours belongs in my favorite gallery. 💖</p>
       `,
     },
     wishes: {
