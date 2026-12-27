@@ -2,8 +2,9 @@
 .catch-love-section {
   position: relative;
   z-index: 2;
+  min-height: 100dvh;
   scroll-margin-top: 66px;
-  padding: 24px 16px 56px;
+  padding: 82px 16px 56px;
   background: transparent;
   overflow: hidden;
 }

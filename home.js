@@ -296,6 +296,45 @@
     }
   });
 
+  // ===== View Switching: Home (Envelope/Candle) vs Mini Game =====
+  const homeStageWrapper = document.getElementById("home");
+  const catchLoveGameSection = document.getElementById("catchLoveGame");
+
+  function switchView(viewName) {
+    if (!homeStageWrapper || !catchLoveGameSection) return;
+
+    if (viewName === "game") {
+      homeStageWrapper.setAttribute("hidden", "");
+      catchLoveGameSection.removeAttribute("hidden");
+    } else {
+      catchLoveGameSection.setAttribute("hidden", "");
+      homeStageWrapper.removeAttribute("hidden");
+    }
+
+    document.querySelectorAll("[data-view]").forEach((el) => {
+      el.classList.toggle("active", el.dataset.view === viewName);
+    });
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  document.querySelectorAll("[data-view]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      mobileMenu.setAttribute("hidden", "");
+      menuToggle.setAttribute("aria-expanded", "false");
+      switchView(link.dataset.view);
+    });
+  });
+
+  const brandLink = document.querySelector(".brand");
+  if (brandLink) {
+    brandLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      switchView("home");
+    });
+  }
+
   window.addEventListener("resize", () => {
     resizeHeroCanvas();
     initHeroParticles();

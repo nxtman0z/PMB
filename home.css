@@ -281,6 +281,11 @@ body {
   justify-content: center;
 }
 
+.stage-wrapper[hidden],
+.catch-love-section[hidden] {
+  display: none !important;
+}
+
 /* ===== Stage 1: 3D Royal Pink Envelope ===== */
 .envelope-stage {
   width: 100%;
