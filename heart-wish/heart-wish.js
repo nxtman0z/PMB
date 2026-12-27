@@ -169,7 +169,7 @@
       this.hearts = [];
       this.width = this.canvas.width = section.clientWidth || window.innerWidth;
       this.height = this.canvas.height = section.clientHeight || window.innerHeight;
-      this.heartSize = Math.min(this.width * 0.42, this.height * 0.27, 245);
+      this.heartSize = Math.min(this.width * 0.48, this.height * 0.34, 310);
     }
   }
 

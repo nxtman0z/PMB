@@ -1,5 +1,5 @@
 (() => {
-  const GAME_DURATION = 20;
+  const GAME_DURATION = 30;
 
   // Screen elements
   const welcomeScreen = document.getElementById("gameWelcomeScreen");
@@ -12,6 +12,8 @@
   const soundIcon = document.getElementById("gameSoundIcon");
   const soundLabel = document.getElementById("gameSoundLabel");
   const startBtn = document.getElementById("startChallengeBtn");
+  const rulesModal = document.getElementById("gameRulesModal");
+  const rulesStartBtn = document.getElementById("rulesStartBtn");
   const countdownNumber = document.getElementById("countdownNumber");
   const hudScore = document.getElementById("hudScore");
   const hudScoreBox = document.querySelector(".hud-score");
@@ -125,6 +127,10 @@
       playTone(587, 0.15, "triangle", 0.3, 0);
       playTone(880, 0.22, "triangle", 0.32, 0.11);
       playTone(1174, 0.32, "sine", 0.34, 0.22);
+    },
+    bomb: () => {
+      playTone(220, 0.18, "sawtooth", 0.3, 0, 90);
+      playTone(130, 0.26, "sawtooth", 0.28, 0.12, 65);
     },
   };
 
@@ -246,8 +252,9 @@
 
   function pickHeartType() {
     const r = Math.random();
-    if (r < 0.09) return { type: "golden", points: 5, emoji: "🩷" };
-    if (r < 0.23) return { type: "rainbow", points: 3, emoji: "💙" };
+    if (r < 0.14) return { type: "bomb", points: 0, emoji: "💣" };
+    if (r < 0.23) return { type: "golden", points: 5, emoji: "🩷" };
+    if (r < 0.36) return { type: "rainbow", points: 3, emoji: "💙" };
     return { type: "pink", points: 1, emoji: "❤️" };
   }
 
@@ -287,7 +294,7 @@
 
     gameArena.appendChild(btn);
 
-    const lifetime = type === "golden" ? 1550 : 2100;
+    const lifetime = type === "golden" ? 1550 : type === "bomb" ? 2300 : 2100;
     setTimeout(() => {
       if (btn.parentElement && btn.dataset.caught !== "1") {
         btn.remove();
@@ -296,6 +303,29 @@
   }
 
   function handleHeartCatch(btn, type, points, centerX, topY) {
+    if (type === "bomb") {
+      score = 0;
+      hudScore.textContent = "0";
+      sfx.bomb();
+      btn.classList.add("caught");
+      setTimeout(() => btn.remove(), 260);
+
+      gameArena.classList.remove("bomb-flash");
+      void gameArena.offsetWidth;
+      gameArena.classList.add("bomb-flash");
+
+      const pop = document.createElement("span");
+      pop.className = "float-points";
+      pop.textContent = "BOOM! 0";
+      pop.style.left = `${centerX}px`;
+      pop.style.top = `${Math.max(16, topY)}px`;
+      gameArena.appendChild(pop);
+      setTimeout(() => pop.remove(), 750);
+
+      showFunnyToast("Boom! 💣 Score reset to 0! Sambhal ke baby! 😂");
+      return;
+    }
+
     score += points;
     hudScore.textContent = String(score);
     hudScoreBox.classList.remove("score-bump");
@@ -326,8 +356,8 @@
     }
   }
 
-  function showFunnyToast() {
-    const msg = funnyMessages[Math.floor(Math.random() * funnyMessages.length)];
+  function showFunnyToast(customText = null) {
+    const msg = customText || funnyMessages[Math.floor(Math.random() * funnyMessages.length)];
     funnyToast.textContent = msg;
     funnyToast.removeAttribute("hidden");
     clearTimeout(toastTimeout);
@@ -373,7 +403,7 @@
         who: "dudu",
         avatar: "🐻",
         name: "Dudu",
-        text: `Bubu ❤️ Tumne 20 seconds mein ${finalScore} hearts catch kiye! 🥺❤️`,
+        text: `Bubu ❤️ Tumne 30 seconds mein ${finalScore} hearts catch kiye! 🥺❤️`,
       },
       {
         who: "bubu",
@@ -426,10 +456,25 @@
   }
 
   // ===== Button Wiring =====
-  startBtn.addEventListener("click", () => {
+  function openRulesAndThenStart() {
     sfx.click();
+    if (rulesModal) {
+      rulesModal.removeAttribute("hidden");
+    } else {
+      startCountdown();
+    }
+  }
+
+  function closeRulesAndStart() {
+    sfx.click();
+    if (rulesModal) {
+      rulesModal.setAttribute("hidden", "");
+    }
     startCountdown();
-  });
+  }
+
+  startBtn.addEventListener("click", openRulesAndThenStart);
+  if (rulesStartBtn) rulesStartBtn.addEventListener("click", closeRulesAndStart);
 
   watchVideoBtn.addEventListener("click", () => {
     sfx.click();

@@ -204,12 +204,29 @@
         <h2 class="game-cursive-heading">Hey Princess 👑</h2>
         <p class="game-subheading">Aaj tumhare liye ek special challenge hai</p>
         <p class="game-desc">
-          Let's see how many hearts you can catch in 20 seconds. Ready, my love?
+          Let's see how many hearts you can catch in 30 seconds. Ready, my love?
         </p>
 
         <button type="button" class="game-btn-primary" id="startChallengeBtn">
           <span>Start The Challenge ❤️</span>
         </button>
+      </div>
+
+      <!-- Screen 1B: Compact Rules Modal -->
+      <div class="rules-modal-backdrop" id="gameRulesModal" hidden>
+        <div class="rules-card" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+          <h3 class="rules-title" id="rulesTitle">Quick Rules 💕</h3>
+          <div class="rules-chips">
+            <span>❤️ +1</span>
+            <span>💙 +3</span>
+            <span>🩷 +5</span>
+            <span>💣 Reset 0</span>
+            <span>⏰ 30s</span>
+          </div>
+          <button type="button" class="game-btn-primary" id="rulesStartBtn">
+            <span>Let's Play! 🚀</span>
+          </button>
+        </div>
       </div>
 
       <!-- Screen 2: Countdown Screen -->
@@ -227,7 +244,7 @@
           </div>
           <div class="hud-pill hud-timer" id="hudTimerBox">
             <span>⏰ Time:</span>
-            <strong id="hudTimer">20s</strong>
+            <strong id="hudTimer">30s</strong>
           </div>
         </div>
 
@@ -239,6 +256,7 @@
           <span>❤️ +1</span>
           <span>💙 +3</span>
           <span>🩷 +5</span>
+          <span>💣 Reset 0</span>
         </div>
       </div>
 
