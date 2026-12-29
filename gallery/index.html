@@ -149,17 +149,7 @@
     <div class="controls-group">
       <a href="../home.html" class="glass-btn" title="Back to Home" aria-label="Back to Home">←</a>
     </div>
-    <div class="controls-group">
-      <button type="button" class="glass-btn" id="btnUpload" title="Upload Photo (U)" aria-label="Upload Photo">📷</button>
-      <button type="button" class="glass-btn" id="btnName" title="Change Name (N)" aria-label="Change Name">✍️</button>
-      <button type="button" class="glass-btn" id="btnReplay" title="Replay (R)" aria-label="Replay">↻</button>
-      <button type="button" class="glass-btn" id="btnSave" title="Save PNG (S)" aria-label="Save PNG">⬇</button>
-      <button type="button" class="glass-btn" id="btnSound" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
-    </div>
   </div>
-
-  <div class="drop-veil" id="dropVeil">Drop your photo here to weave ✨</div>
-  <input type="file" id="fileInput" accept="image/*" hidden />
 
   <script>
     (() => {
@@ -168,13 +158,6 @@
       const canvas = document.getElementById("stage");
       const ctx = canvas.getContext("2d");
       const controls = document.getElementById("controls");
-      const dropVeil = document.getElementById("dropVeil");
-      const fileInput = document.getElementById("fileInput");
-      const btnUpload = document.getElementById("btnUpload");
-      const btnName = document.getElementById("btnName");
-      const btnReplay = document.getElementById("btnReplay");
-      const btnSave = document.getElementById("btnSave");
-      const btnSound = document.getElementById("btnSound");
 
       let W = 0;
       let H = 0;
@@ -245,9 +228,7 @@
         const beatSec = 60 / 68; // 68 bpm
         const eighthSec = beatSec / 2;
 
-        function updateButton() {
-          btnSound.textContent = muted ? "🔇" : "🔊";
-        }
+        function updateButton() {}
         updateButton();
 
         function createReverb(context) {
@@ -1509,65 +1490,7 @@
         const wasMusicStarted = Music.isStarted();
         handleFirstInteraction();
         if (!wasMusicStarted && e.key.toLowerCase() !== "m") return;
-        const k = e.key.toLowerCase();
-        if (k === "u") btnUpload.click();
-        else if (k === "n") btnName.click();
-        else if (k === "r") btnReplay.click();
-        else if (k === "s") btnSave.click();
-        else if (k === "m") btnSound.click();
-      });
-
-      btnUpload.addEventListener("click", () => { handleFirstInteraction(); fileInput.click(); });
-      btnName.addEventListener("click", () => {
-        handleFirstInteraction();
-        const next = prompt("Enter name to stitch in the sky:", currentName);
-        if (next && next.trim()) {
-          currentName = next.trim();
-          setupShow();
-        }
-      });
-      btnReplay.addEventListener("click", () => { handleFirstInteraction(); setupShow(); });
-      btnSound.addEventListener("click", () => { resetIdle(); Music.toggleMute(); });
-
-      btnSave.addEventListener("click", () => {
-        handleFirstInteraction();
-        // Render clean finished portrait + name without cupids
-        const saveC = document.createElement("canvas");
-        saveC.width = W;
-        saveC.height = H;
-        const sctx = saveC.getContext("2d");
-        if (skyBgCache) sctx.drawImage(skyBgCache, 0, 0);
-        sctx.drawImage(threadLayer, 0, 0);
-        if (nameData) {
-          sctx.drawImage(nameData.textCanvas, nameData.x, nameData.y);
-        }
-        const a = document.createElement("a");
-        a.download = `${currentName.toLowerCase().replace(/\s+/g, "-")}-portrait.png`;
-        a.href = saveC.toDataURL("image/png");
-        a.click();
-      });
-
-      function loadFile(file) {
-        if (!file || !file.type.startsWith("image/")) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const im = new Image();
-          im.onload = () => {
-            sourceImg = im;
-            setupShow();
-          };
-          im.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      }
-
-      fileInput.addEventListener("change", (e) => loadFile(e.target.files[0]));
-      window.addEventListener("dragover", (e) => { e.preventDefault(); dropVeil.classList.add("active"); });
-      window.addEventListener("dragleave", () => dropVeil.classList.remove("active"));
-      window.addEventListener("drop", (e) => {
-        e.preventDefault();
-        dropVeil.classList.remove("active");
-        loadFile(e.dataTransfer.files[0]);
+        if (e.key.toLowerCase() === "m") Music.toggleMute();
       });
 
       window.addEventListener("resize", () => resize(false));

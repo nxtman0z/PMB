@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Drone show</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <a href="../home.html" class="back-home" title="Back to Home" aria-label="Back to Home">←</a>
+
+  <!-- Welcome screen (shown only when no photo is loaded) -->
+  <div id="welcome" class="welcome" hidden>
+    <h1>Drone Show Portrait</h1>
+    <p>Turns a photo into a live drone light show — your photo stays right on your computer.</p>
+    <input type="text" id="welcomeName" class="welcome-name" maxlength="24" placeholder="Optional name (e.g. Pagili Maa)" />
+    <button type="button" id="welcomeChoose" class="welcome-btn">Choose a photo</button>
+    <span class="welcome-drop">or drop one anywhere on this page</span>
+  </div>
+
+  <script src="photo.js"></script>
+  <script src="drone-show.js"></script>
+</body>
+</html>
