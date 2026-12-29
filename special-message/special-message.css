@@ -49,3 +49,36 @@ body{
 .musicbg:hover{filter: alpha(opacity=90); opacity: .9}
 .banquan{width: 100%; text-align: center; color: #888; position: fixed; bottom: 30px; font-size:14px;}
 .banquan a{color: #888; text-decoration: none;}
+
+@media (max-width: 480px) {
+    html, body, #bgc {
+        height: 100%;
+        min-height: 100dvh;
+        background-position: center center;
+        background-repeat: no-repeat;
+    }
+    .mb-box {
+        width: 92vw;
+        padding: 10px;
+    }
+    .bb {
+        width: 100%;
+        max-height: 82dvh;
+        overflow-y: auto;
+        background: rgba(255, 255, 255, 0.72);
+    }
+    .bb h2 {
+        width: 100%;
+        font-size: 20px;
+        padding: 18px 14px 8px;
+    }
+    .bb_text {
+        padding: 12px 20px;
+        font-size: 16.5px;
+        line-height: 28px;
+    }
+    .bb_myname {
+        padding: 0 20px 18px;
+        font-size: 16px;
+    }
+}
