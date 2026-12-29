@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Starlit Thread Portrait — Gallery</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #060312;
+      color: #f8e8ff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .controls {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      right: max(14px, env(safe-area-inset-right));
+      left: max(14px, env(safe-area-inset-left));
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    .controls.idle {
+      opacity: 0.22;
+    }
+
+    .controls-group {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      pointer-events: auto;
+    }
+
+    .glass-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 198, 232, 0.35);
+      background: rgba(24, 12, 42, 0.48);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffe8f6;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      text-decoration: none;
+    }
+
+    .glass-btn:hover {
+      transform: translateY(-2px) scale(1.06);
+      background: rgba(185, 58, 138, 0.45);
+      border-color: rgba(255, 210, 238, 0.75);
+    }
+
+    .glass-btn:active {
+      transform: scale(0.95);
+    }
+
+    .music-hint {
+      position: fixed;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(24, 12, 42, 0.56);
+      border: 1px solid rgba(255, 198, 232, 0.32);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #ffd7ef;
+      font-size: 13px;
+      letter-spacing: 0.3px;
+      pointer-events: none;
+      animation: hintPulse 2.2s ease-in-out infinite;
+      transition: opacity 0.45s ease;
+    }
+
+    .music-hint.hidden {
+      opacity: 0;
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.85; }
+      50% { transform: translateX(-50%) scale(1.04); opacity: 1; }
+    }
+
+    .drop-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(18, 8, 36, 0.82);
+      backdrop-filter: blur(10px);
+      display: none;
+      place-items: center;
+      border: 3px dashed rgba(255, 160, 215, 0.75);
+      font-size: 20px;
+      color: #ffd8ee;
+      pointer-events: none;
+    }
+
+    .drop-veil.active {
+      display: grid;
+    }
+
+    @media (max-width: 600px) {
+      .glass-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 15px;
+      }
+      .controls-group {
+        gap: 7px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <div class="controls" id="controls">
+    <div class="controls-group">
+      <a href="../home.html" class="glass-btn" title="Back to Home" aria-label="Back to Home">←</a>
+    </div>
+    <div class="controls-group">
+      <button type="button" class="glass-btn" id="btnUpload" title="Upload Photo (U)" aria-label="Upload Photo">📷</button>
+      <button type="button" class="glass-btn" id="btnName" title="Change Name (N)" aria-label="Change Name">✍️</button>
+      <button type="button" class="glass-btn" id="btnReplay" title="Replay (R)" aria-label="Replay">↻</button>
+      <button type="button" class="glass-btn" id="btnSave" title="Save PNG (S)" aria-label="Save PNG">⬇</button>
+      <button type="button" class="glass-btn" id="btnSound" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+    </div>
+  </div>
+
+  <div class="drop-veil" id="dropVeil">Drop your photo here to weave ✨</div>
+  <input type="file" id="fileInput" accept="image/*" hidden />
+
+  <script>
+    (() => {
+      "use strict";
+
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d");
+      const controls = document.getElementById("controls");
+      const dropVeil = document.getElementById("dropVeil");
+      const fileInput = document.getElementById("fileInput");
+      const btnUpload = document.getElementById("btnUpload");
+      const btnName = document.getElementById("btnName");
+      const btnReplay = document.getElementById("btnReplay");
+      const btnSave = document.getElementById("btnSave");
+      const btnSound = document.getElementById("btnSound");
+
+      let W = 0;
+      let H = 0;
+      let DPR = 1;
+      let lastNonToolbarW = 0;
+
+      // State
+      let currentName = "Gelhi Maa";
+      let sourceImg = null;
+      let phase = "loading"; // loading | weaving | bloom | writing | hold | drifting
+      let phaseTime = 0;
+      let lastTs = 0;
+      let idleTimer = null;
+
+      // Offscreen layers
+      const threadLayer = document.createElement("canvas");
+      const threadCtx = threadLayer.getContext("2d");
+      const glowLayer = document.createElement("canvas");
+      const glowCtx = glowLayer.getContext("2d");
+      let lastGlowRefresh = 0;
+
+      // Portrait geometry
+      let pRect = { x: 0, y: 0, w: 300, h: 360 };
+      let threads = [];
+      let totalThreads = 0;
+      let wovenCount = 0;
+      let cupids = [];
+      let cupidFrames = [];
+      let writerCupid = null;
+
+      // Sky & particles
+      let stars = [];
+      let cloudPuffs = [];
+      let bottomClouds = [];
+      let glitter = [];
+      let burstHearts = [];
+      let skyBgCache = null;
+
+      // Name writing
+      let nameData = null;
+
+      // =========================================================
+      // 1. WEB AUDIO API — 68 BPM 8-BAR D-MAJOR LULLABY
+      // =========================================================
+      const Music = (() => {
+        let ac = null;
+        let master = null;
+        let reverb = null;
+        let started = false;
+        let muted = localStorage.getItem("gallery_sound_muted") === "1";
+        let barIdx = 0;
+        let stepIdx = 0;
+        let nextNoteTime = 0;
+        let timer = null;
+
+        // 8-bar dreamy D major progression (frequencies in Hz)
+        const progression = [
+          { bass: 146.83, notes: [293.66, 369.99, 440.0, 587.33, 739.99] }, // D
+          { bass: 123.47, notes: [246.94, 293.66, 369.99, 493.88, 587.33] }, // Bm
+          { bass: 98.00,  notes: [196.00, 246.94, 293.66, 392.00, 493.88] }, // G
+          { bass: 110.00, notes: [220.00, 277.18, 329.63, 440.00, 554.37] }, // A
+          { bass: 146.83, notes: [293.66, 369.99, 440.0, 554.37, 659.25] }, // Dmaj7
+          { bass: 123.47, notes: [246.94, 293.66, 369.99, 440.00, 587.33] }, // Bm7
+          { bass: 98.00,  notes: [196.00, 246.94, 329.63, 440.00, 587.33] }, // Gmaj7
+          { bass: 110.00, notes: [220.00, 293.63, 329.63, 440.00, 659.25] }, // Asus4/A
+        ];
+        const bellPattern = [4, 2, 3, 1, 4, 3, 2, 0];
+        const beatSec = 60 / 68; // 68 bpm
+        const eighthSec = beatSec / 2;
+
+        function updateButton() {
+          btnSound.textContent = muted ? "🔇" : "🔊";
+        }
+        updateButton();
+
+        function createReverb(context) {
+          const len = Math.floor(context.sampleRate * 2.6);
+          const buf = context.createBuffer(2, len, context.sampleRate);
+          for (let ch = 0; ch < 2; ch++) {
+            const d = buf.getChannelData(ch);
+            for (let i = 0; i < len; i++) {
+              d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.7);
+            }
+          }
+          const conv = context.createConvolver();
+          conv.buffer = buf;
+          return conv;
+        }
+
+        function ensureStart() {
+          if (started) {
+            if (ac && ac.state === "suspended") ac.resume().catch(() => {});
+            return;
+          }
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            ac = new AC();
+            master = ac.createGain();
+            master.gain.value = muted ? 0 : 0.42;
+            reverb = createReverb(ac);
+            const wet = ac.createGain();
+            wet.gain.value = 0.48;
+            reverb.connect(wet);
+            wet.connect(master);
+            master.connect(ac.destination);
+
+            started = true;
+            nextNoteTime = ac.currentTime + 0.05;
+            scheduler();
+          } catch {}
+        }
+
+        function playVoice(freq, time, dur, type, vol, detune = 0) {
+          if (!ac || muted) return;
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, time);
+          if (detune) osc.detune.setValueAtTime(detune, time);
+          g.gain.setValueAtTime(0.0001, time);
+          g.gain.exponentialRampToValueAtTime(vol, time + Math.min(0.08, dur * 0.25));
+          g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+          osc.connect(g);
+          g.connect(master);
+          g.connect(reverb);
+          osc.start(time);
+          osc.stop(time + dur + 0.05);
+        }
+
+        function scheduleStep(time, bar, step) {
+          const chord = progression[bar];
+          if (step === 0) {
+            // Slow sine bass + warm detuned string pads
+            playVoice(chord.bass, time, beatSec * 3.8, "sine", 0.14);
+            chord.notes.slice(0, 3).forEach((f) => {
+              playVoice(f, time, beatSec * 3.9, "triangle", 0.032, -6);
+              playVoice(f, time, beatSec * 3.9, "triangle", 0.032, 6);
+            });
+          }
+          // Music-box arpeggio
+          const arpNote = chord.notes[step % chord.notes.length] * 2;
+          playVoice(arpNote, time, eighthSec * 1.8, "sine", 0.04);
+
+          // Bell melody on beat 0 and beat 2
+          if (step === 0 || step === 4) {
+            const bellFreq = chord.notes[bellPattern[(bar + step) % bellPattern.length]] * 2;
+            playVoice(bellFreq, time, beatSec * 1.9, "sine", 0.055);
+          }
+        }
+
+        function scheduler() {
+          if (!started || !ac) return;
+          while (nextNoteTime < ac.currentTime + 0.25) {
+            scheduleStep(nextNoteTime, barIdx, stepIdx);
+            nextNoteTime += eighthSec;
+            stepIdx++;
+            if (stepIdx >= 8) {
+              stepIdx = 0;
+              barIdx = (barIdx + 1) % progression.length;
+            }
+          }
+          timer = setTimeout(scheduler, 60);
+        }
+
+        function pluckChordNote() {
+          if (!started || !ac || muted) return;
+          const chord = progression[barIdx];
+          const f = chord.notes[Math.floor(Math.random() * chord.notes.length)] * 2;
+          playVoice(f, ac.currentTime, 0.35, "sine", 0.025);
+        }
+
+        function playNameRise(progress01) {
+          if (!started || !ac || muted) return;
+          const scale = [587.33, 659.25, 739.99, 880.0, 987.77, 1174.66];
+          const idx = Math.min(scale.length - 1, Math.floor(progress01 * scale.length));
+          playVoice(scale[idx], ac.currentTime, 0.4, "sine", 0.04);
+        }
+
+        function toggleMute() {
+          muted = !muted;
+          localStorage.setItem("gallery_sound_muted", muted ? "1" : "0");
+          updateButton();
+          if (master && ac) {
+            master.gain.setTargetAtTime(muted ? 0 : 0.42, ac.currentTime, 0.05);
+          }
+          if (!muted) ensureStart();
+        }
+
+        return { ensureStart, pluckChordNote, playNameRise, toggleMute, isStarted: () => started };
+      })();
+
+      // =========================================================
+      // 2. SKY, STARS, CLOUDS & GLITTER
+      // =========================================================
+      function initSkyAssets() {
+        stars = Array.from({ length: 240 }, () => ({
+          x: Math.random() * W,
+          y: Math.random() * H * 0.85,
+          r: 0.5 + Math.random() * 1.4,
+          twinkle: Math.random() < 0.14,
+          phase: Math.random() * Math.PI * 2,
+          speed: 1.2 + Math.random() * 2.2,
+        }));
+
+        // Soft cloud sprite puffs (no flat/blocky edges)
+        function makeCloudSprite(w, h, color) {
+          const c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          const g = c.getContext("2d");
+          for (let i = 0; i < 9; i++) {
+            const px = w * (0.22 + (i / 8) * 0.56) + (Math.random() - 0.5) * w * 0.08;
+            const py = h * (0.42 + Math.sin(i * 1.4) * 0.14);
+            const pr = Math.min(w, h) * (0.22 + Math.random() * 0.12);
+            const rg = g.createRadialGradient(px, py, 0, px, py, pr);
+            rg.addColorStop(0, color);
+            rg.addColorStop(1, "rgba(0,0,0,0)");
+            g.fillStyle = rg;
+            g.beginPath();
+            g.arc(px, py, pr, 0, Math.PI * 2);
+            g.fill();
+          }
+          return c;
+        }
+
+        cloudPuffs = Array.from({ length: 5 }, (_, i) => ({
+          sprite: makeCloudSprite(260, 120, "rgba(130, 105, 175, 0.08)"),
+          x: (i / 5) * W,
+          y: H * (0.12 + (i % 3) * 0.16),
+          vx: 4 + Math.random() * 5,
+        }));
+
+        bottomClouds = Array.from({ length: 7 }, (_, i) => ({
+          sprite: makeCloudSprite(340, 150, "rgba(95, 72, 132, 0.34)"),
+          x: (i / 6) * W - 120,
+          y: H - 105 + (i % 2) * 18,
+          vx: 3 + (i % 3) * 1.5,
+        }));
+
+        glitter = Array.from({ length: 42 }, () => ({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vy: -(8 + Math.random() * 14),
+          vx: (Math.random() - 0.5) * 6,
+          r: 1 + Math.random() * 1.8,
+          gold: Math.random() < 0.55,
+          alpha: 0.25 + Math.random() * 0.55,
+        }));
+
+        // Cache gradient sky
+        skyBgCache = document.createElement("canvas");
+        skyBgCache.width = W;
+        skyBgCache.height = H;
+        const sc = skyBgCache.getContext("2d");
+        const grad = sc.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, "#05030b");
+        grad.addColorStop(0.55, "#0e0620");
+        grad.addColorStop(1, "#1d0c33");
+        sc.fillStyle = grad;
+        sc.fillRect(0, 0, W, H);
+
+        // Faint blue & magenta haze
+        const h1 = sc.createRadialGradient(W * 0.25, H * 0.28, 0, W * 0.25, H * 0.28, W * 0.55);
+        h1.addColorStop(0, "rgba(48, 88, 175, 0.14)");
+        h1.addColorStop(1, "rgba(0,0,0,0)");
+        sc.fillStyle = h1;
+        sc.fillRect(0, 0, W, H);
+
+        const h2 = sc.createRadialGradient(W * 0.78, H * 0.45, 0, W * 0.78, H * 0.45, W * 0.5);
+        h2.addColorStop(0, "rgba(180, 45, 145, 0.13)");
+        h2.addColorStop(1, "rgba(0,0,0,0)");
+        sc.fillStyle = h2;
+        sc.fillRect(0, 0, W, H);
+      }
+
+      function drawSky(tSec, dt) {
+        if (skyBgCache) ctx.drawImage(skyBgCache, 0, 0);
+
+        // Faint violet glow behind portrait
+        const cx = pRect.x + pRect.w / 2;
+        const cy = pRect.y + pRect.h / 2;
+        const pg = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(pRect.w, pRect.h) * 0.85);
+        pg.addColorStop(0, "rgba(145, 82, 215, 0.2)");
+        pg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = pg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Stars & 4-point sparkles
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const tw = 0.45 + 0.55 * Math.sin(tSec * s.speed + s.phase);
+          ctx.globalAlpha = tw;
+          ctx.fillStyle = "#fff8ff";
+          if (s.twinkle) {
+            const len = s.r * (2.6 + tw * 2.2);
+            ctx.beginPath();
+            ctx.moveTo(s.x - len, s.y);
+            ctx.lineTo(s.x + len, s.y);
+            ctx.moveTo(s.x, s.y - len);
+            ctx.lineTo(s.x, s.y + len);
+            ctx.strokeStyle = "rgba(255, 225, 248, 0.85)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.globalAlpha = 1;
+
+        // Drifting moonlit clouds
+        cloudPuffs.forEach((c) => {
+          c.x += c.vx * dt;
+          if (c.x > W + 40) c.x = -260;
+          ctx.drawImage(c.sprite, c.x, c.y);
+        });
+
+        // Rising gold & pink glitter
+        glitter.forEach((g) => {
+          g.y += g.vy * dt;
+          g.x += g.vx * dt;
+          if (g.y < -10) {
+            g.y = H + 10;
+            g.x = Math.random() * W;
+          }
+          ctx.globalAlpha = g.alpha;
+          ctx.fillStyle = g.gold ? "#ffd875" : "#ff8fd0";
+          ctx.beginPath();
+          ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+      }
+
+      function drawBottomClouds(dt) {
+        bottomClouds.forEach((c) => {
+          c.x += c.vx * dt;
+          if (c.x > W + 40) c.x = -340;
+          ctx.drawImage(c.sprite, c.x, c.y);
+        });
+      }
+
+      // =========================================================
+      // 3. CUPID SPRITE PRE-RENDER (24 Wing Flap Frames)
+      // =========================================================
+      function buildCupidFrames() {
+        cupidFrames = [];
+        for (let f = 0; f < 24; f++) {
+          const flap = Math.sin((f / 24) * Math.PI * 2);
+          const c = document.createElement("canvas");
+          c.width = 64;
+          c.height = 64;
+          const g = c.getContext("2d");
+          g.translate(32, 34);
+
+          // Soft pink glow
+          const glow = g.createRadialGradient(0, 0, 2, 0, 0, 26);
+          glow.addColorStop(0, "rgba(255, 145, 205, 0.36)");
+          glow.addColorStop(1, "rgba(255, 145, 205, 0)");
+          g.fillStyle = glow;
+          g.beginPath();
+          g.arc(0, 0, 26, 0, Math.PI * 2);
+          g.fill();
+
+          // Feathered wings
+          g.save();
+          g.translate(-7, -2);
+          g.rotate(-0.4 + flap * 0.45);
+          g.fillStyle = "rgba(255, 245, 252, 0.92)";
+          g.beginPath();
+          g.ellipse(-8, -3, 10, 5, -0.35, 0, Math.PI * 2);
+          g.ellipse(-6, 2, 7, 4, -0.1, 0, Math.PI * 2);
+          g.fill();
+          g.restore();
+
+          // Chubby pink body + lilac sash
+          g.fillStyle = "#ffb8d2";
+          g.beginPath();
+          g.ellipse(0, 6, 7.5, 9, 0, 0, Math.PI * 2);
+          g.fill();
+
+          g.strokeStyle = "#c99cff";
+          g.lineWidth = 3.2;
+          g.beginPath();
+          g.moveTo(-6, 2);
+          g.lineTo(6, 10);
+          g.stroke();
+
+          // Round baby head
+          g.fillStyle = "#ffc4d9";
+          g.beginPath();
+          g.arc(1, -6, 8.5, 0, Math.PI * 2);
+          g.fill();
+
+          // Golden curls
+          g.fillStyle = "#ffd166";
+          [-5, -1, 3, 6].forEach((cx, idx) => {
+            g.beginPath();
+            g.arc(cx, -13 + (idx % 2), 3.3, 0, Math.PI * 2);
+            g.fill();
+          });
+
+          // Sparkly eyes, rosy cheeks & tiny smile
+          g.fillStyle = "#2b1224";
+          g.beginPath();
+          g.arc(4, -7, 1.3, 0, Math.PI * 2);
+          g.arc(-1, -7, 1.2, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = "#ffffff";
+          g.fillRect(3.6, -7.8, 0.8, 0.8);
+
+          g.fillStyle = "rgba(255, 92, 141, 0.55)";
+          g.beginPath();
+          g.arc(6.5, -4.5, 2, 0, Math.PI * 2);
+          g.fill();
+
+          g.strokeStyle = "#9e3b5c";
+          g.lineWidth = 1;
+          g.beginPath();
+          g.arc(2, -4, 2, 0.15, Math.PI - 0.15);
+          g.stroke();
+
+          // Golden needle with pink heart tip
+          g.strokeStyle = "#ffe082";
+          g.lineWidth = 1.6;
+          g.beginPath();
+          g.moveTo(6, 6);
+          g.lineTo(22, 10);
+          g.stroke();
+
+          g.fillStyle = "#ff4d94";
+          g.beginPath();
+          g.arc(22.5, 10, 2.3, 0, Math.PI * 2);
+          g.fill();
+
+          cupidFrames.push(c);
+        }
+      }
+
+      // =========================================================
+      // 4. PHOTO CUT-OUT (SOFT MATTE) & STRUCTURE TENSOR THREADS
+      // =========================================================
+      function analyzePhotoAndBuildThreads(img) {
+        // Compute portrait rect centered above bottom clouds
+        const isPhone = W < 700;
+        const maxH = H * (isPhone ? 0.56 : 0.66);
+        const maxW = W * (isPhone ? 0.84 : 0.52);
+        const aspect = img.width / img.height;
+        let pw = maxW;
+        let ph = pw / aspect;
+        if (ph > maxH) {
+          ph = maxH;
+          pw = ph * aspect;
+        }
+        pRect = {
+          x: Math.round((W - pw) / 2),
+          y: Math.round((H - ph) * (isPhone ? 0.34 : 0.38)),
+          w: Math.round(pw),
+          h: Math.round(ph),
+        };
+
+        threadLayer.width = W;
+        threadLayer.height = H;
+        threadCtx.clearRect(0, 0, W, H);
+        glowLayer.width = Math.max(1, Math.round(W / 4));
+        glowLayer.height = Math.max(1, Math.round(H / 4));
+
+        // 1. Small search image for edge flood-fill background color B
+        const sw = 120;
+        const sh = Math.max(60, Math.round(sw / aspect));
+        const sc = document.createElement("canvas");
+        sc.width = sw;
+        sc.height = sh;
+        const sctx = sc.getContext("2d");
+        sctx.drawImage(img, 0, 0, sw, sh);
+        const sdata = sctx.getImageData(0, 0, sw, sh).data;
+
+        // Sample background colour from top & sides
+        let br = 0, bg = 0, bb = 0, bCount = 0;
+        for (let x = 0; x < sw; x++) {
+          const i = x * 4;
+          br += sdata[i]; bg += sdata[i + 1]; bb += sdata[i + 2]; bCount++;
+        }
+        for (let y = 0; y < Math.floor(sh * 0.6); y++) {
+          const i1 = (y * sw) * 4;
+          const i2 = (y * sw + sw - 1) * 4;
+          br += sdata[i1] + sdata[i2];
+          bg += sdata[i1 + 1] + sdata[i2 + 1];
+          bb += sdata[i1 + 2] + sdata[i2 + 2];
+          bCount += 2;
+        }
+        const B = [br / bCount, bg / bCount, bb / bCount];
+
+        // 2. Full analysis resolution (~460px)
+        const aw = Math.min(460, Math.max(280, pRect.w));
+        const ah = Math.round(aw / aspect);
+        const ac = document.createElement("canvas");
+        ac.width = aw;
+        ac.height = ah;
+        const actx = ac.getContext("2d");
+        actx.drawImage(img, 0, 0, aw, ah);
+        const imgData = actx.getImageData(0, 0, aw, ah).data;
+
+        const N = aw * ah;
+        const isBg = new Uint8Array(N);
+        const q = new Int32Array(N);
+        let qh = 0, qt = 0;
+
+        function colorDist(idx, ref) {
+          const p = idx * 4;
+          const dr = imgData[p] - ref[0];
+          const dg = imgData[p + 1] - ref[1];
+          const db = imgData[p + 2] - ref[2];
+          return Math.sqrt(dr * dr + dg * dg + db * db);
+        }
+
+        // Flood fill from top & side borders
+        for (let x = 0; x < aw; x++) {
+          if (colorDist(x, B) < 68) { isBg[x] = 1; q[qt++] = x; }
+        }
+        for (let y = 0; y < ah; y++) {
+          const l = y * aw;
+          const r = y * aw + aw - 1;
+          if (!isBg[l] && colorDist(l, B) < 68) { isBg[l] = 1; q[qt++] = l; }
+          if (!isBg[r] && colorDist(r, B) < 68) { isBg[r] = 1; q[qt++] = r; }
+        }
+        while (qh < qt) {
+          const u = q[qh++];
+          const ux = u % aw;
+          const uy = (u / aw) | 0;
+          const nbrs = [
+            ux > 0 ? u - 1 : -1,
+            ux < aw - 1 ? u + 1 : -1,
+            uy > 0 ? u - aw : -1,
+            uy < ah - 1 ? u + aw : -1,
+          ];
+          for (let k = 0; k < 4; k++) {
+            const v = nbrs[k];
+            if (v >= 0 && !isBg[v] && colorDist(v, B) < 72) {
+              isBg[v] = 1;
+              q[qt++] = v;
+            }
+          }
+        }
+
+        // Soft matte band + BFS nearest solid person pixel F
+        const solid = new Uint8Array(N);
+        const nearestF = new Int32Array(N).fill(-1);
+        const bandDist = new Uint8Array(N).fill(255);
+        qh = 0; qt = 0;
+
+        for (let i = 0; i < N; i++) {
+          if (!isBg[i]) {
+            const d = colorDist(i, B);
+            if (d > 230 || !isNearBg(i, aw, ah, isBg, 4)) {
+              solid[i] = 1;
+              nearestF[i] = i;
+              bandDist[i] = 0;
+              q[qt++] = i;
+            }
+          }
+        }
+
+        function isNearBg(idx, w, h, bgArr, rad) {
+          const x = idx % w;
+          const y = (idx / w) | 0;
+          for (let dy = -rad; dy <= rad; dy += 2) {
+            const ny = y + dy;
+            if (ny < 0 || ny >= h) continue;
+            for (let dx = -rad; dx <= rad; dx += 2) {
+              const nx = x + dx;
+              if (nx < 0 || nx >= w) continue;
+              if (bgArr[ny * w + nx]) return true;
+            }
+          }
+          return false;
+        }
+
+        // BFS outward up to 7 px
+        while (qh < qt) {
+          const u = q[qh++];
+          if (bandDist[u] >= 7) continue;
+          const ux = u % aw;
+          const uy = (u / aw) | 0;
+          const nbrs = [
+            ux > 0 ? u - 1 : -1,
+            ux < aw - 1 ? u + 1 : -1,
+            uy > 0 ? u - aw : -1,
+            uy < ah - 1 ? u + aw : -1,
+          ];
+          for (let k = 0; k < 4; k++) {
+            const v = nbrs[k];
+            if (v >= 0 && nearestF[v] === -1) {
+              nearestF[v] = nearestF[u];
+              bandDist[v] = bandDist[u] + 1;
+              q[qt++] = v;
+            }
+          }
+        }
+
+        // Compute matte alpha & unmixed RGB
+        const matte = new Float32Array(N);
+        const unmixed = new Uint8ClampedArray(N * 3);
+
+        for (let i = 0; i < N; i++) {
+          const p = i * 4;
+          const cr = imgData[p], cg = imgData[p + 1], cb = imgData[p + 2];
+          let a = 0;
+          let ur = cr, ug = cg, ub = cb;
+
+          if (solid[i]) {
+            a = 1;
+          } else if (!isBg[i] && nearestF[i] >= 0) {
+            const fp = nearestF[i] * 4;
+            const fr = imgData[fp], fg = imgData[fp + 1], fb = imgData[fp + 2];
+            const fbr = fr - B[0], fbg = fg - B[1], fbb = fb - B[2];
+            const denom = fbr * fbr + fbg * fbg + fbb * fbb;
+            if (denom > 10) {
+              const dot = (cr - B[0]) * fbr + (cg - B[1]) * fbg + (cb - B[2]) * fbb;
+              a = Math.max(0, Math.min(1, dot / denom));
+              if (a > 0.08) {
+                ur = Math.max(0, Math.min(255, B[0] + (cr - B[0]) / a));
+                ug = Math.max(0, Math.min(255, B[1] + (cg - B[1]) / a));
+                ub = Math.max(0, Math.min(255, B[2] + (cb - B[2]) / a));
+              }
+            } else {
+              a = 0.7;
+            }
+          }
+
+          // Fade bottom 11% and outer 15% of cut-off sides
+          const x = i % aw;
+          const y = (i / aw) | 0;
+          if (y > ah * 0.89) {
+            a *= Math.max(0, 1 - (y - ah * 0.89) / (ah * 0.11));
+          }
+          if (x < aw * 0.15) {
+            a *= x / (aw * 0.15);
+          } else if (x > aw * 0.85) {
+            a *= (aw - x) / (aw * 0.15);
+          }
+
+          matte[i] = a;
+          unmixed[i * 3] = ur;
+          unmixed[i * 3 + 1] = ug;
+          unmixed[i * 3 + 2] = ub;
+        }
+
+        // 3. Smoothed structure tensor for edge tangent flow
+        const lum = new Float32Array(N);
+        for (let i = 0; i < N; i++) {
+          const k = i * 3;
+          lum[i] = 0.299 * unmixed[k] + 0.587 * unmixed[k + 1] + 0.114 * unmixed[k + 2];
+        }
+
+        const jxx = new Float32Array(N);
+        const jxy = new Float32Array(N);
+        const jyy = new Float32Array(N);
+        const edgeMag = new Float32Array(N);
+
+        for (let y = 1; y < ah - 1; y++) {
+          for (let x = 1; x < aw - 1; x++) {
+            const idx = y * aw + x;
+            const gx = (lum[idx + 1] - lum[idx - 1]) * 0.5;
+            const gy = (lum[idx + aw] - lum[idx - aw]) * 0.5;
+            jxx[idx] = gx * gx;
+            jxy[idx] = gx * gy;
+            jyy[idx] = gy * gy;
+            edgeMag[idx] = Math.sqrt(gx * gx + gy * gy);
+          }
+        }
+
+        // Smooth structure tensor with 3x3 box pass
+        const flowX = new Float32Array(N);
+        const flowY = new Float32Array(N);
+        for (let y = 1; y < ah - 1; y++) {
+          for (let x = 1; x < aw - 1; x++) {
+            let sxx = 0, sxy = 0, syy = 0;
+            for (let dy = -1; dy <= 1; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                const k = (y + dy) * aw + (x + dx);
+                sxx += jxx[k]; sxy += jxy[k]; syy += jyy[k];
+              }
+            }
+            const angle = 0.5 * Math.atan2(2 * sxy, sxx - syy) + Math.PI / 2;
+            const idx = y * aw + x;
+            flowX[idx] = Math.cos(angle);
+            flowY[idx] = Math.sin(angle);
+          }
+        }
+
+        // Edge strength threshold for top 24% edges
+        const sortedEdges = Array.from(edgeMag).sort((a, b) => a - b);
+        const strongEdgeThresh = sortedEdges[Math.floor(sortedEdges.length * 0.76)] || 18;
+
+        // 4. Trace streamlines in 3 passes
+        threads = [];
+        let silkCounter = 0;
+        const darkTints = [
+          [54, 18, 46],  // plum
+          [72, 16, 36],  // wine
+          [82, 28, 48],  // rose
+          [94, 44, 24],  // copper
+          [66, 32, 20],  // chestnut
+        ];
+
+        function sampleAtScreen(sx, sy) {
+          const ax = Math.floor(((sx - pRect.x) / pRect.w) * aw);
+          const ay = Math.floor(((sy - pRect.y) / pRect.h) * ah);
+          if (ax < 1 || ax >= aw - 1 || ay < 1 || ay >= ah - 1) return null;
+          const idx = ay * aw + ax;
+          return {
+            a: matte[idx],
+            r: unmixed[idx * 3],
+            g: unmixed[idx * 3 + 1],
+            b: unmixed[idx * 3 + 2],
+            fx: flowX[idx],
+            fy: flowY[idx],
+            edge: edgeMag[idx],
+          };
+        }
+
+        function tracePass(spacing, width, baseAlpha, maxSteps, onlyStrong) {
+          for (let sy = pRect.y; sy < pRect.y + pRect.h; sy += spacing) {
+            for (let sx = pRect.x; sx < pRect.x + pRect.w; sx += spacing) {
+              const jx = sx + (Math.random() - 0.5) * spacing * 0.85;
+              const jy = sy + (Math.random() - 0.5) * spacing * 0.85;
+              const s0 = sampleAtScreen(jx, jy);
+              if (!s0 || s0.a < 0.08) continue;
+              if (onlyStrong && s0.edge < strongEdgeThresh) continue;
+
+              const pts = [[jx, jy]];
+              let cx = jx, cy = jy;
+              let prevDx = s0.fx, prevDy = s0.fy;
+              let sumR = s0.r, sumG = s0.g, sumB = s0.b, sumA = s0.a;
+
+              for (let st = 0; st < maxSteps; st++) {
+                const cur = sampleAtScreen(cx, cy);
+                if (!cur || cur.a < 0.06) break;
+                let dx = cur.fx, dy = cur.fy;
+                if (dx * prevDx + dy * prevDy < 0) { dx = -dx; dy = -dy; }
+                cx += dx * 2.4;
+                cy += dy * 2.4;
+                const nxt = sampleAtScreen(cx, cy);
+                if (!nxt || nxt.a < 0.06) break;
+                const cDiff = Math.abs(nxt.r - s0.r) + Math.abs(nxt.g - s0.g) + Math.abs(nxt.b - s0.b);
+                if (cDiff > 95) break;
+                pts.push([cx, cy]);
+                sumR += nxt.r; sumG += nxt.g; sumB += nxt.b; sumA += nxt.a;
+                prevDx = dx; prevDy = dy;
+              }
+
+              if (pts.length < 2) continue;
+              let r = sumR / pts.length;
+              let g = sumG / pts.length;
+              let b = sumB / pts.length;
+              const avgA = (sumA / pts.length) * baseAlpha;
+
+              // Richer color + warm plum/wine/rose/copper/chestnut dark tones
+              const l = 0.299 * r + 0.587 * g + 0.114 * b;
+              if (l < 62) {
+                const tint = darkTints[silkCounter % darkTints.length];
+                r = r * 0.65 + tint[0] * 0.35;
+                g = g * 0.65 + tint[1] * 0.35;
+                b = b * 0.65 + tint[2] * 0.35;
+              } else {
+                const avg = (r + g + b) / 3;
+                r = Math.min(255, avg + (r - avg) * 1.18);
+                g = Math.min(255, avg + (g - avg) * 1.18);
+                b = Math.min(255, avg + (b - avg) * 1.18);
+              }
+
+              silkCounter++;
+              if (silkCounter % 8 === 0) {
+                r = Math.min(255, r + 26);
+                g = Math.min(255, g + 18);
+                b = Math.min(255, b + 24);
+              }
+
+              threads.push({
+                pts,
+                width,
+                color: `rgba(${r | 0},${g | 0},${b | 0},${avgA.toFixed(3)})`,
+                mx: pts[0][0],
+                my: pts[0][1],
+                hIdx: 0,
+              });
+            }
+          }
+        }
+
+        tracePass(5.5, 6.5, 0.9, 6, false);
+        tracePass(3.6, 1.5, 0.92, 8, false);
+        tracePass(2.9, 0.95, 0.95, 5, true);
+
+        // Hilbert curve ordering for spatial patch assignment
+        function hilbertD(n, x, y) {
+          let rx, ry, s, d = 0;
+          for (s = n >> 1; s > 0; s >>= 1) {
+            rx = (x & s) > 0 ? 1 : 0;
+            ry = (y & s) > 0 ? 1 : 0;
+            d += s * s * ((3 * rx) ^ ry);
+            if (ry === 0) {
+              if (rx === 1) { x = s - 1 - x; y = s - 1 - y; }
+              const t = x; x = y; y = t;
+            }
+          }
+          return d;
+        }
+
+        threads.forEach((th) => {
+          const hx = Math.max(0, Math.min(255, ((th.mx - pRect.x) / pRect.w) * 255)) | 0;
+          const hy = Math.max(0, Math.min(255, ((th.my - pRect.y) / pRect.h) * 255)) | 0;
+          th.hIdx = hilbertD(256, hx, hy);
+        });
+        threads.sort((a, b) => a.hIdx - b.hIdx);
+        totalThreads = threads.length;
+      }
+
+      // =========================================================
+      // 5. ZHANG-SUEN NAME SKELETONIZATION & WRITING
+      // =========================================================
+      function buildNameStrokes(nameText) {
+        const fontSize = Math.min(H * 0.12, W * 0.16, 110);
+        const nw = Math.min(W * 0.92, Math.max(300, fontSize * nameText.length * 0.78));
+        const nh = Math.round(fontSize * 1.65);
+
+        const nc = document.createElement("canvas");
+        nc.width = Math.round(nw);
+        nc.height = nh;
+        const nctx = nc.getContext("2d");
+
+        // Render glowing gradient script name
+        nctx.font = `italic 600 ${fontSize}px "Brush Script MT", "Segoe Script", "Apple Chancery", cursive`;
+        nctx.textAlign = "center";
+        nctx.textBaseline = "middle";
+        const grad = nctx.createLinearGradient(0, 0, nw, nh);
+        grad.addColorStop(0, "#ff99cc");
+        grad.addColorStop(0.5, "#ffe08a");
+        grad.addColorStop(1, "#d8a8ff");
+        nctx.fillStyle = grad;
+        nctx.shadowColor = "rgba(255, 130, 200, 0.75)";
+        nctx.shadowBlur = 12;
+        nctx.fillText(nameText, nw / 2, nh / 2);
+
+        // Outline in fine coloured thread accent
+        nctx.shadowBlur = 0;
+        nctx.strokeStyle = "rgba(255, 225, 245, 0.75)";
+        nctx.lineWidth = 1.2;
+        nctx.strokeText(nameText, nw / 2, nh / 2);
+
+        // Binary mask for Zhang-Suen thinning at 1/2 scale for speed
+        const sw = Math.max(60, Math.floor(nw / 2));
+        const sh = Math.max(30, Math.floor(nh / 2));
+        const mc = document.createElement("canvas");
+        mc.width = sw;
+        mc.height = sh;
+        const mctx = mc.getContext("2d");
+        mctx.drawImage(nc, 0, 0, sw, sh);
+        const mdata = mctx.getImageData(0, 0, sw, sh).data;
+        const grid = new Uint8Array(sw * sh);
+        for (let i = 0; i < sw * sh; i++) {
+          if (mdata[i * 4 + 3] > 60) grid[i] = 1;
+        }
+
+        // Zhang-Suen Thinning
+        let changed = true;
+        let iter = 0;
+        while (changed && iter < 40) {
+          changed = false;
+          iter++;
+          for (let step = 0; step < 2; step++) {
+            const toZero = [];
+            for (let y = 1; y < sh - 1; y++) {
+              for (let x = 1; x < sw - 1; x++) {
+                const idx = y * sw + x;
+                if (!grid[idx]) continue;
+                const p2 = grid[idx - sw], p3 = grid[idx - sw + 1], p4 = grid[idx + 1];
+                const p5 = grid[idx + sw + 1], p6 = grid[idx + sw], p7 = grid[idx + sw - 1];
+                const p8 = grid[idx - 1], p9 = grid[idx - sw - 1];
+                const B = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9;
+                if (B < 2 || B > 6) continue;
+                const seq = [p2, p3, p4, p5, p6, p7, p8, p9, p2];
+                let A = 0;
+                for (let k = 0; k < 8; k++) if (seq[k] === 0 && seq[k + 1] === 1) A++;
+                if (A !== 1) continue;
+                if (step === 0) {
+                  if (p2 * p4 * p6 === 0 && p4 * p6 * p8 === 0) toZero.push(idx);
+                } else {
+                  if (p2 * p4 * p8 === 0 && p2 * p6 * p8 === 0) toZero.push(idx);
+                }
+              }
+            }
+            if (toZero.length) {
+              changed = true;
+              toZero.forEach((i) => (grid[i] = 0));
+            }
+          }
+        }
+
+        // Extract strokes ordered left-to-right
+        const visited = new Uint8Array(sw * sh);
+        const strokes = [];
+        for (let x = 1; x < sw - 1; x++) {
+          for (let y = 1; y < sh - 1; y++) {
+            const start = y * sw + x;
+            if (!grid[start] || visited[start]) continue;
+            const stroke = [];
+            let cur = start;
+            while (cur >= 0) {
+              visited[cur] = 1;
+              const cx = (cur % sw) * 2;
+              const cy = ((cur / sw) | 0) * 2;
+              stroke.push([cx, cy]);
+              const ux = cur % sw;
+              const uy = (cur / sw) | 0;
+              let next = -1;
+              for (let dy = -1; dy <= 1 && next < 0; dy++) {
+                for (let dx = -1; dx <= 1 && next < 0; dx++) {
+                  if (dx === 0 && dy === 0) continue;
+                  const nx = ux + dx, ny = uy + dy;
+                  if (nx >= 0 && nx < sw && ny >= 0 && ny < sh) {
+                    const ni = ny * sw + nx;
+                    if (grid[ni] && !visited[ni]) next = ni;
+                  }
+                }
+              }
+              cur = next;
+            }
+            if (stroke.length > 2) strokes.push(stroke);
+          }
+        }
+
+        const reveal = document.createElement("canvas");
+        reveal.width = nc.width;
+        reveal.height = nc.height;
+
+        const out = document.createElement("canvas");
+        out.width = nc.width;
+        out.height = nc.height;
+
+        return {
+          textCanvas: nc,
+          revealCanvas: reveal,
+          revealCtx: reveal.getContext("2d"),
+          outCanvas: out,
+          outCtx: out.getContext("2d"),
+          strokes,
+          strokeIdx: 0,
+          ptIdx: 0,
+          x: Math.round((W - nc.width) / 2),
+          y: Math.round(pRect.y + pRect.h + Math.min(28, H * 0.03)),
+          w: nc.width,
+          h: nc.height,
+        };
+      }
+
+      // =========================================================
+      // 6. CUPIDS & WEAVING SIMULATION
+      // =========================================================
+      function setupShow() {
+        if (!sourceImg) return;
+        analyzePhotoAndBuildThreads(sourceImg);
+        nameData = buildNameStrokes(currentName);
+
+        const count = W < 700 ? 16 : 28;
+        const perCupid = Math.ceil(totalThreads / count);
+        cupids = [];
+        wovenCount = 0;
+
+        for (let i = 0; i < count; i++) {
+          const startIdx = i * perCupid;
+          const endIdx = Math.min(totalThreads, startIdx + perCupid);
+          const edgeAngle = (i / count) * Math.PI * 2;
+          const sx = W / 2 + Math.cos(edgeAngle) * (W * 0.72);
+          const sy = H / 2 + Math.sin(edgeAngle) * (H * 0.72);
+          cupids.push({
+            x: sx,
+            y: sy,
+            vx: 0,
+            vy: 0,
+            facing: sx < W / 2 ? 1 : -1,
+            flipAnim: sx < W / 2 ? 1 : -1,
+            frame: Math.random() * 24,
+            startIdx,
+            curIdx: startIdx,
+            endIdx,
+            progress: 0,
+          });
+        }
+
+        writerCupid = {
+          x: W * 0.5,
+          y: -60,
+          vx: 0,
+          vy: 0,
+          facing: 1,
+          flipAnim: 1,
+          frame: 0,
+        };
+
+        phase = "weaving";
+        phaseTime = 0;
+        lastGlowRefresh = 0;
+      }
+
+      function springMove(c, tx, ty, dt) {
+        const subSteps = 3;
+        const sdt = dt / subSteps;
+        const omega = 9.5;
+        for (let s = 0; s < subSteps; s++) {
+          const ax = (tx - c.x) * omega * omega - 2 * omega * c.vx;
+          const ay = (ty - c.y) * omega * omega - 2 * omega * c.vy;
+          c.vx += ax * sdt;
+          c.vy += ay * sdt;
+          c.x += c.vx * sdt;
+          c.y += c.vy * sdt;
+        }
+        if (Math.abs(c.vx) > 12) {
+          c.facing = c.vx >= 0 ? 1 : -1;
+        }
+        // Smooth 0.5s turnaround
+        c.flipAnim += (c.facing - c.flipAnim) * Math.min(1, dt * 4);
+        c.frame = (c.frame + dt * 28) % 24;
+      }
+
+      function drawCupid(c) {
+        const frame = cupidFrames[Math.floor(c.frame) % 24];
+        if (!frame) return;
+        const lean = Math.max(-0.28, Math.min(0.28, c.vx * 0.0007));
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(lean);
+        ctx.scale(c.flipAnim, 1);
+        ctx.drawImage(frame, -32, -34);
+        ctx.restore();
+      }
+
+      function bakeThread(th) {
+        threadCtx.save();
+        threadCtx.strokeStyle = th.color;
+        threadCtx.lineWidth = th.width;
+        threadCtx.lineCap = "round";
+        threadCtx.lineJoin = "round";
+        threadCtx.beginPath();
+        threadCtx.moveTo(th.pts[0][0], th.pts[0][1]);
+        for (let i = 1; i < th.pts.length; i++) {
+          threadCtx.lineTo(th.pts[i][0], th.pts[i][1]);
+        }
+        threadCtx.stroke();
+        threadCtx.restore();
+      }
+
+      function refreshGlow() {
+        glowCtx.clearRect(0, 0, glowLayer.width, glowLayer.height);
+        glowCtx.save();
+        glowCtx.filter = "blur(4px)";
+        glowCtx.drawImage(threadLayer, 0, 0, glowLayer.width, glowLayer.height);
+        glowCtx.restore();
+      }
+
+      function finishWeavingImmediately() {
+        if (phase !== "weaving") return;
+        cupids.forEach((c) => {
+          while (c.curIdx < c.endIdx) {
+            bakeThread(threads[c.curIdx]);
+            c.curIdx++;
+          }
+        });
+        wovenCount = totalThreads;
+        refreshGlow();
+        phase = "bloom";
+        phaseTime = 0;
+      }
+
+      function drawPortraitWithBreeze(tSec, driftAlpha = 1, driftY = 0) {
+        ctx.save();
+        ctx.globalAlpha = driftAlpha;
+        // Draw in 3px strips with gentle sideways sine breeze
+        const stripH = 3;
+        for (let sy = pRect.y; sy < pRect.y + pRect.h; sy += stripH) {
+          const offset = Math.sin(sy * 0.025 + tSec * 1.9) * 1.6;
+          ctx.drawImage(
+            threadLayer,
+            pRect.x - 10, sy, pRect.w + 20, stripH,
+            pRect.x - 10 + offset, sy + driftY, pRect.w + 20, stripH
+          );
+        }
+
+        // Soft glow layer added with 'lighter'
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = driftAlpha * 0.34;
+        ctx.drawImage(glowLayer, 0, driftY, W, H);
+        ctx.restore();
+      }
+
+      // =========================================================
+      // 7. MAIN ANIMATION LOOP
+      // =========================================================
+      function tick(ts) {
+        const dt = Math.min(0.05, (ts - (lastTs || ts)) / 1000);
+        lastTs = ts;
+        const tSec = ts / 1000;
+        phaseTime += dt;
+
+        drawSky(tSec, dt);
+
+        if (phase === "weaving") {
+          const weaveDur = 15;
+          const targetTotal = Math.min(totalThreads, Math.floor((phaseTime / weaveDur) * totalThreads));
+
+          let allDone = true;
+          cupids.forEach((c) => {
+            const patchSize = c.endIdx - c.startIdx;
+            const localTarget = c.startIdx + Math.min(patchSize, Math.floor((phaseTime / weaveDur) * patchSize));
+            while (c.curIdx < localTarget && c.curIdx < c.endIdx) {
+              bakeThread(threads[c.curIdx]);
+              c.curIdx++;
+              wovenCount++;
+              if (wovenCount % 75 === 0) Music.pluckChordNote();
+            }
+            if (c.curIdx < c.endIdx) {
+              allDone = false;
+              const th = threads[c.curIdx];
+              const lastPt = th.pts[th.pts.length - 1];
+              springMove(c, lastPt[0] - 20 * c.flipAnim, lastPt[1] - 10, dt);
+            } else {
+              springMove(c, c.x < W / 2 ? -80 : W + 80, -80, dt);
+            }
+          });
+
+          if (ts - lastGlowRefresh > 250) {
+            refreshGlow();
+            lastGlowRefresh = ts;
+          }
+
+          drawPortraitWithBreeze(tSec, 1, 0);
+          cupids.forEach(drawCupid);
+
+          if (allDone || phaseTime >= weaveDur + 0.5) {
+            finishWeavingImmediately();
+          }
+        } else if (phase === "bloom") {
+          drawPortraitWithBreeze(tSec, 1, 0);
+          // Cupids fly off
+          cupids.forEach((c) => {
+            springMove(c, c.x < W / 2 ? -90 : W + 90, -90, dt);
+            drawCupid(c);
+          });
+
+          // Wow bloom light
+          const bloomAlpha = Math.max(0, Math.sin((phaseTime / 1.4) * Math.PI) * 0.45);
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          ctx.globalAlpha = bloomAlpha;
+          const bg = ctx.createRadialGradient(
+            pRect.x + pRect.w / 2, pRect.y + pRect.h / 2, 10,
+            pRect.x + pRect.w / 2, pRect.y + pRect.h / 2, pRect.w * 0.75
+          );
+          bg.addColorStop(0, "#ffd8f0");
+          bg.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, W, H);
+          ctx.restore();
+
+          if (phaseTime > 1.4) {
+            phase = "writing";
+            phaseTime = 0;
+          }
+        } else if (phase === "writing") {
+          drawPortraitWithBreeze(tSec, 1, 0);
+
+          if (nameData && nameData.strokeIdx < nameData.strokes.length) {
+            const st = nameData.strokes[nameData.strokeIdx];
+            const pt = st[nameData.ptIdx];
+            const wx = nameData.x + pt[0];
+            const wy = nameData.y + pt[1];
+
+            // Reveal mask soft round brush
+            const rctx = nameData.revealCtx;
+            const rg = rctx.createRadialGradient(pt[0], pt[1], 1, pt[0], pt[1], 18);
+            rg.addColorStop(0, "rgba(255,255,255,1)");
+            rg.addColorStop(1, "rgba(255,255,255,0)");
+            rctx.fillStyle = rg;
+            rctx.beginPath();
+            rctx.arc(pt[0], pt[1], 18, 0, Math.PI * 2);
+            rctx.fill();
+
+            // Advance pen
+            const speed = Math.max(1, Math.ceil(st.length / 8));
+            nameData.ptIdx += speed;
+            if (nameData.ptIdx >= st.length) {
+              nameData.strokeIdx++;
+              nameData.ptIdx = 0;
+              Music.playNameRise(nameData.strokeIdx / Math.max(1, nameData.strokes.length));
+            }
+
+            // Cupid hovers above name with golden thread to pen point
+            springMove(writerCupid, wx - 16, wy - 44, dt);
+            ctx.save();
+            ctx.strokeStyle = "rgba(255, 224, 130, 0.8)";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(writerCupid.x + 20 * writerCupid.flipAnim, writerCupid.y + 10);
+            ctx.lineTo(wx, wy);
+            ctx.stroke();
+            ctx.restore();
+            drawCupid(writerCupid);
+          } else {
+            phase = "hold";
+            phaseTime = 0;
+          }
+
+          drawRevealedName(1, 0);
+        } else if (phase === "hold") {
+          drawPortraitWithBreeze(tSec, 1, 0);
+          drawRevealedName(1, 0);
+          if (writerCupid.y > -70) {
+            springMove(writerCupid, W + 90, -80, dt);
+            drawCupid(writerCupid);
+          }
+          if (phaseTime > 9) {
+            phase = "drifting";
+            phaseTime = 0;
+          }
+        } else if (phase === "drifting") {
+          const prog = Math.min(1, phaseTime / 2.6);
+          const alpha = 1 - prog;
+          const dy = -prog * 36;
+          drawPortraitWithBreeze(tSec, alpha, dy);
+          drawRevealedName(alpha, dy);
+          if (prog >= 1) {
+            setupShow();
+          }
+        }
+
+        // Tap burst hearts
+        for (let i = burstHearts.length - 1; i >= 0; i--) {
+          const bh = burstHearts[i];
+          bh.x += bh.vx * dt;
+          bh.y += bh.vy * dt;
+          bh.vy += 45 * dt;
+          bh.life -= dt;
+          if (bh.life <= 0) {
+            burstHearts.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, bh.life / 1.1);
+          ctx.font = `${bh.size}px sans-serif`;
+          ctx.fillText("💖", bh.x, bh.y);
+          ctx.restore();
+        }
+
+        drawBottomClouds(dt);
+        requestAnimationFrame(tick);
+      }
+
+      function drawRevealedName(alpha, dy) {
+        if (!nameData) return;
+        const oc = nameData.outCtx;
+        oc.clearRect(0, 0, nameData.w, nameData.h);
+        oc.globalCompositeOperation = "source-over";
+        oc.drawImage(nameData.textCanvas, 0, 0);
+        oc.globalCompositeOperation = "destination-in";
+        oc.drawImage(nameData.revealCanvas, 0, 0);
+        oc.globalCompositeOperation = "source-over";
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(nameData.outCanvas, nameData.x, nameData.y + dy);
+        ctx.restore();
+      }
+
+      // =========================================================
+      // 8. RESIZE, CONTROLS, UPLOAD & SAVE PNG
+      // =========================================================
+      function resize(force = false) {
+        const nw = window.innerWidth;
+        const nh = window.innerHeight;
+        // Avoid rebuild when only mobile browser toolbar height changes
+        if (!force && lastNonToolbarW === nw && Math.abs(nh - H) < 120) {
+          return;
+        }
+        lastNonToolbarW = nw;
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = nw;
+        H = nh;
+        canvas.width = W * DPR;
+        canvas.height = H * DPR;
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        initSkyAssets();
+        if (sourceImg) setupShow();
+      }
+
+      function resetIdle() {
+        controls.classList.remove("idle");
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => controls.classList.add("idle"), 3200);
+      }
+
+      function handleFirstInteraction() {
+        Music.ensureStart();
+        resetIdle();
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        const wasMusicStarted = Music.isStarted();
+        handleFirstInteraction();
+        // First tap starts music and must NOT skip the show
+        if (!wasMusicStarted) return;
+
+        if (phase === "weaving") {
+          finishWeavingImmediately();
+        } else {
+          for (let i = 0; i < 10; i++) {
+            burstHearts.push({
+              x: e.clientX,
+              y: e.clientY,
+              vx: (Math.random() - 0.5) * 140,
+              vy: -60 - Math.random() * 110,
+              size: 14 + Math.random() * 10,
+              life: 1.1,
+            });
+          }
+        }
+      });
+
+      window.addEventListener("keydown", (e) => {
+        const wasMusicStarted = Music.isStarted();
+        handleFirstInteraction();
+        if (!wasMusicStarted && e.key.toLowerCase() !== "m") return;
+        const k = e.key.toLowerCase();
+        if (k === "u") btnUpload.click();
+        else if (k === "n") btnName.click();
+        else if (k === "r") btnReplay.click();
+        else if (k === "s") btnSave.click();
+        else if (k === "m") btnSound.click();
+      });
+
+      btnUpload.addEventListener("click", () => { handleFirstInteraction(); fileInput.click(); });
+      btnName.addEventListener("click", () => {
+        handleFirstInteraction();
+        const next = prompt("Enter name to stitch in the sky:", currentName);
+        if (next && next.trim()) {
+          currentName = next.trim();
+          setupShow();
+        }
+      });
+      btnReplay.addEventListener("click", () => { handleFirstInteraction(); setupShow(); });
+      btnSound.addEventListener("click", () => { resetIdle(); Music.toggleMute(); });
+
+      btnSave.addEventListener("click", () => {
+        handleFirstInteraction();
+        // Render clean finished portrait + name without cupids
+        const saveC = document.createElement("canvas");
+        saveC.width = W;
+        saveC.height = H;
+        const sctx = saveC.getContext("2d");
+        if (skyBgCache) sctx.drawImage(skyBgCache, 0, 0);
+        sctx.drawImage(threadLayer, 0, 0);
+        if (nameData) {
+          sctx.drawImage(nameData.textCanvas, nameData.x, nameData.y);
+        }
+        const a = document.createElement("a");
+        a.download = `${currentName.toLowerCase().replace(/\s+/g, "-")}-portrait.png`;
+        a.href = saveC.toDataURL("image/png");
+        a.click();
+      });
+
+      function loadFile(file) {
+        if (!file || !file.type.startsWith("image/")) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const im = new Image();
+          im.onload = () => {
+            sourceImg = im;
+            setupShow();
+          };
+          im.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      fileInput.addEventListener("change", (e) => loadFile(e.target.files[0]));
+      window.addEventListener("dragover", (e) => { e.preventDefault(); dropVeil.classList.add("active"); });
+      window.addEventListener("dragleave", () => dropVeil.classList.remove("active"));
+      window.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropVeil.classList.remove("active");
+        loadFile(e.dataTransfer.files[0]);
+      });
+
+      window.addEventListener("resize", () => resize(false));
+
+      // Init
+      buildCupidFrames();
+      resize(true);
+      resetIdle();
+      Music.ensureStart();
+
+      const defaultImg = new Image();
+      defaultImg.onload = () => {
+        sourceImg = defaultImg;
+        setupShow();
+        requestAnimationFrame(tick);
+      };
+      defaultImg.src = "me.jpg";
+    })();
+  </script>
+</body>
+</html>
