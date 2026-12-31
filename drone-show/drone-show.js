@@ -16,7 +16,7 @@
 
   let currentName = urlName !== null
     ? urlName.slice(0, 24)
-    : (localStorage.getItem("drone_show_name") ?? "Pagili Maa");
+    : "Happy Birthday";
 
   let W = 0;
   let H = 0;

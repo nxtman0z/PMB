@@ -296,9 +296,36 @@
     }
   });
 
-  // ===== View Switching: Home (Envelope/Candle) vs Mini Game =====
+  // ===== View Switching & Active/Visited Section Tracking =====
   const homeStageWrapper = document.getElementById("home");
   const catchLoveGameSection = document.getElementById("catchLoveGame");
+
+  function getVisitedNavs() {
+    try {
+      const arr = JSON.parse(sessionStorage.getItem("visited_navs") || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function markNavVisited(navId) {
+    if (!navId) return;
+    const visited = getVisitedNavs();
+    if (!visited.includes(navId)) {
+      visited.push(navId);
+      sessionStorage.setItem("visited_navs", JSON.stringify(visited));
+    }
+  }
+
+  function syncNavUI(activeNav) {
+    const visited = getVisitedNavs();
+    document.querySelectorAll("[data-nav]").forEach((el) => {
+      const id = el.dataset.nav;
+      el.classList.toggle("active", id === activeNav);
+      el.classList.toggle("visited", visited.includes(id));
+    });
+  }
 
   function switchView(viewName) {
     if (!homeStageWrapper || !catchLoveGameSection) return;
@@ -311,20 +338,42 @@
       homeStageWrapper.removeAttribute("hidden");
     }
 
-    document.querySelectorAll("[data-view]").forEach((el) => {
-      el.classList.toggle("active", el.dataset.view === viewName);
-    });
-
+    sessionStorage.setItem("active_nav", viewName);
+    markNavVisited(viewName);
+    syncNavUI(viewName);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  document.querySelectorAll("[data-view]").forEach((link) => {
+  document.querySelectorAll("[data-nav]").forEach((link) => {
     link.addEventListener("click", (e) => {
-      e.preventDefault();
+      const navId = link.dataset.nav;
+      const viewName = link.dataset.view;
       mobileMenu.setAttribute("hidden", "");
       menuToggle.setAttribute("aria-expanded", "false");
-      switchView(link.dataset.view);
+
+      if (viewName) {
+        e.preventDefault();
+        switchView(viewName);
+      } else {
+        // External surprise page link: record active & visited before navigating
+        sessionStorage.setItem("active_nav", navId);
+        markNavVisited(navId);
+        syncNavUI(navId);
+      }
     });
+  });
+
+  // Sync nav state on initial load and when returning via browser Back (bfcache)
+  window.addEventListener("pageshow", () => {
+    const savedActive = sessionStorage.getItem("active_nav") || "home";
+    markNavVisited("home");
+    if (savedActive === "game") {
+      switchView("game");
+    } else {
+      if (catchLoveGameSection) catchLoveGameSection.setAttribute("hidden", "");
+      if (homeStageWrapper) homeStageWrapper.removeAttribute("hidden");
+      syncNavUI(savedActive);
+    }
   });
 
   const brandLink = document.querySelector(".brand");
