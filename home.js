@@ -62,15 +62,6 @@
     }
   });
 
-  // Auto-play user's song when home page opens (or on first tap if browser blocks autoplay)
-  startMusic();
-
-  document.addEventListener("pointerdown", () => {
-    if (!isPlaying && bgAudio && bgAudio.paused) {
-      startMusic();
-    }
-  }, { once: true });
-
   // ===== Particles, Hearts & Confetti Canvas =====
   const canvas = document.getElementById("heroParticles");
   const ctx = canvas.getContext("2d");
