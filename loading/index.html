@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Preparing Your Surprise...</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Great+Vibes&family=Poppins:wght@300;400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="loading.css" />
+</head>
+<body>
+  <div class="loading-scene" id="loadingScene" role="status" aria-live="polite">
+    <!-- 0-1s: Cinematic Gradient & Bokeh Backdrop -->
+    <div class="backdrop-gradient" aria-hidden="true"></div>
+    <div class="bokeh-orbs" aria-hidden="true">
+      <span class="bokeh b1"></span>
+      <span class="bokeh b2"></span>
+      <span class="bokeh b3"></span>
+    </div>
+
+    <!-- Stars, Glowing Particles & Floating Hearts Canvas -->
+    <canvas id="magicCanvas" aria-hidden="true"></canvas>
+
+    <!-- Main Centered Content -->
+    <div class="center-stage">
+      <!-- 1-2s: Central Glowing Heart -->
+      <div class="heart-emblem" id="heartEmblem" aria-hidden="true">
+        <div class="heart-halo"></div>
+        <svg viewBox="0 0 120 110" class="heart-svg">
+          <defs>
+            <radialGradient id="heartGlowGrad" cx="38%" cy="32%" r="72%">
+              <stop offset="0%" stop-color="#ffe0f0" />
+              <stop offset="45%" stop-color="#ff6da8" />
+              <stop offset="100%" stop-color="#c9246c" />
+            </radialGradient>
+          </defs>
+          <path
+            d="M60 98C60 98 14 68 14 36C14 19 27 8 42 8C51 8 57 13 60 19C63 13 69 8 78 8C93 8 106 19 106 36C106 68 60 98 60 98Z"
+            fill="url(#heartGlowGrad)"
+          />
+          <ellipse cx="40" cy="28" rx="7" ry="12" transform="rotate(-24 40 28)" fill="#ffffff" opacity="0.38" />
+        </svg>
+        <span class="orbit-sparkle os1">✦</span>
+        <span class="orbit-sparkle os2">✦</span>
+        <span class="orbit-sparkle os3">♥</span>
+      </div>
+
+      <!-- 2-4s: Letter-by-letter Romantic Message -->
+      <p class="romantic-message" id="romanticMessage" aria-label="A little magic is being prepared just for you..."></p>
+
+      <!-- 4-5s: Progress Bar + Pulsing Heart -->
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+          <span class="progress-spark s1" aria-hidden="true">✦</span>
+          <span class="progress-spark s2" aria-hidden="true">✦</span>
+        </div>
+        <div class="progress-meta">
+          <span class="pulsing-mini-heart" aria-hidden="true">♥</span>
+          <span class="progress-pct" id="progressPct">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5-6s: Heart Expansion Light Bloom -->
+    <div class="bloom-veil" id="bloomVeil" aria-hidden="true"></div>
+  </div>
+
+  <script src="loading.js"></script>
+</body>
+</html>

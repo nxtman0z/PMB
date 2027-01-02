@@ -38,7 +38,7 @@
 
     if (enteredId === VALID_ID && enteredPassword === VALID_PASSWORD) {
       errorMessage.textContent = "";
-      window.location.href = "home.html";
+      window.location.href = "loading/index.html";
       return;
     }
 
