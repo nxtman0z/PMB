@@ -1,6 +1,34 @@
 (() => {
   const targetCanvas = document.getElementById("heartWishCanvas");
   const section = document.getElementById("heartWishSection");
+  const heartSong = document.getElementById("heartSong");
+
+  // Play song on open, unlock on first tap if browser blocks autoplay, and stop on leave/close
+  function playHeartSong() {
+    if (!heartSong) return;
+    heartSong.play().catch(() => {});
+  }
+
+  function stopHeartSong(resetTime = false) {
+    if (!heartSong) return;
+    heartSong.pause();
+    if (resetTime) heartSong.currentTime = 0;
+  }
+
+  playHeartSong();
+  window.addEventListener("pointerdown", () => {
+    if (heartSong && heartSong.paused && !document.hidden) {
+      playHeartSong();
+    }
+  }, { once: true });
+
+  window.addEventListener("pagehide", () => stopHeartSong(true));
+  window.addEventListener("beforeunload", () => stopHeartSong(true));
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopHeartSong(false);
+    else playHeartSong();
+  });
+
   if (!targetCanvas || !section) return;
 
   class Tool {
